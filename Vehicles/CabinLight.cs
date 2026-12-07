@@ -96,6 +96,9 @@ namespace Chassis.Vehicles
 
         internal static string ModeName(int mode) => mode == On ? "On" : mode == Off ? "Off" : "Auto";
 
+        /// <summary>The position as the player reads it on the switch label.</summary>
+        internal static string ModeLabel(int mode) => mode == On ? L10n.T("On") : mode == Off ? L10n.T("Off") : L10n.T("Auto");
+
         /// <summary>The next position a click on the lamp moves the switch to: Auto, On, Off, Auto again.</summary>
         internal static int Next(int mode) => (mode + 1) % 3;
 

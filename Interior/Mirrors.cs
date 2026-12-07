@@ -129,8 +129,8 @@ namespace Chassis.Interior
             try
             {
                 var cat = MelonPreferences.CreateCategory("Chassis");
-                _showOwnCar = cat.CreateEntry("MirrorShowsOwnCar", false, "Own car in the mirror",
-                    "true shows the own car's body in the mirrors; false (default) shows the street behind it.");
+                _showOwnCar = cat.CreateEntry("MirrorShowsOwnCar", false, L10n.T("Own car in the mirror"),
+                    L10n.T("true shows the own car's body in the mirrors; false (default) shows the street behind it."));
                 Core.Log.Msg("[Mirror] own car in the mirror: " + (ShowsOwnCar ? "shown" : "hidden") + " (preference MirrorShowsOwnCar).");
             }
             catch (Exception e) { Core.Log.Warning("[Mirror] reading the MirrorShowsOwnCar preference failed - the own car stays hidden: " + e.Message); }

@@ -133,7 +133,7 @@ namespace Chassis.Instruments
         {
             if (b == null) return string.Empty;
             string text = LabelOf(b.P);
-            return text.Length > 0 && IsDome(b) ? text + ": " + Vehicles.CabinLight.ModeName(Vehicles.CabinLight.Mode(b.V)) : text;
+            return text.Length > 0 && IsDome(b) ? text + ": " + Vehicles.CabinLight.ModeLabel(Vehicles.CabinLight.Mode(b.V)) : text;
         }
 
         private static bool IsDome(Controls.Bound b) => string.Equals(b.P.Name, Vehicles.CabinLight.ControlName, StringComparison.OrdinalIgnoreCase);
@@ -143,7 +143,7 @@ namespace Chassis.Instruments
 
         internal static string LabelOf(ControlProfile c)
         {
-            if (!string.IsNullOrEmpty(c.Label)) return c.Label;
+            if (!string.IsNullOrEmpty(c.Label)) return L10n.T(c.Label);
             string n = (c.Name ?? string.Empty).Replace('_', ' ').Trim();
             return n.Length > 0 ? char.ToUpperInvariant(n[0]) + n.Substring(1) : n;
         }

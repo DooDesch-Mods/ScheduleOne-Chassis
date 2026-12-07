@@ -58,8 +58,8 @@ namespace Chassis.Interior
             try
             {
                 var cat = MelonLoader.MelonPreferences.CreateCategory("Chassis");
-                var entry = cat.CreateEntry("BaseInterior", true, "Base interior",
-                    "Seats, dashboard, steering wheel and tinted glass for the vanilla cars, and visible NPC drivers.");
+                var entry = cat.CreateEntry("BaseInterior", true, L10n.T("Base interior"),
+                    L10n.T("Seats, dashboard, steering wheel and tinted glass for the vanilla cars, and visible NPC drivers."));
                 Enabled = entry.Value;
                 Core.Log.Msg("[Interior] base interior " + (Enabled ? "on" : "off") + " (preference BaseInterior).");
             }
@@ -904,10 +904,10 @@ namespace Chassis.Interior
             profile.Gauges.Add(new GaugeProfile { Name = "indicator_right", Kind = "lamp", Path = "Chassis_LampRight", Source = "indicator_right", Color = green });
             profile.Gauges.Add(new GaugeProfile { Name = "lights", Kind = "lamp", Path = "Chassis_LampLights", Source = "lights", Color = new Color(0.3f, 0.65f, 1f) });
 
-            profile.Controls.Add(new ControlProfile { Name = "lights", Label = "Lights", Kind = "toggle", Path = LightSwitch, Action = "lights", Source = "lights", Axis = Vector3.right, Angle = 24f });
-            profile.Controls.Add(new ControlProfile { Name = "hazard", Label = "Hazard lights", Kind = "toggle", Path = HazardSwitch, Action = "hazard", Source = "hazard", Axis = Vector3.right, Angle = 20f });
-            profile.Controls.Add(new ControlProfile { Name = "indicator", Label = "Indicator", Kind = "knob", Path = IndicatorStalk, Action = "indicator", Source = "indicator", Axis = Vector3.back, Angle = 24f, Min = -1f, Max = 1f, Step = 1f, Default = 0f });
-            profile.Controls.Add(new ControlProfile { Name = "horn", Label = "Horn", Kind = "button", Path = HornButton, Action = "horn", Axis = Vector3.forward, Press = 0.006f });
+            profile.Controls.Add(new ControlProfile { Name = "lights", Label = L10n.N("Lights"), Kind = "toggle", Path = LightSwitch, Action = "lights", Source = "lights", Axis = Vector3.right, Angle = 24f });
+            profile.Controls.Add(new ControlProfile { Name = "hazard", Label = L10n.N("Hazard lights"), Kind = "toggle", Path = HazardSwitch, Action = "hazard", Source = "hazard", Axis = Vector3.right, Angle = 20f });
+            profile.Controls.Add(new ControlProfile { Name = "indicator", Label = L10n.N("Indicator"), Kind = "knob", Path = IndicatorStalk, Action = "indicator", Source = "indicator", Axis = Vector3.back, Angle = 24f, Min = -1f, Max = 1f, Step = 1f, Default = 0f });
+            profile.Controls.Add(new ControlProfile { Name = "horn", Label = L10n.N("Horn"), Kind = "button", Path = HornButton, Action = "horn", Axis = Vector3.forward, Press = 0.006f });
 
             // Ignition lock on the driver's edge of the centre stack face, level with the hazard switch: right beside
             // the wheel and in the driver's reach, and in view past the rim, where a lock on the dashboard face would
@@ -922,8 +922,8 @@ namespace Chassis.Interior
             parts.Add(new KitPart { Kind = "button", Name = AutoIgnitionButton, Position = autoAt, Size = new Vector3(0.012f, 0f, 0.012f), Color = new Color(0.13f, 0.13f, 0.14f) });
             parts.Add(new KitPart { Kind = "lamp", Name = AutoIgnitionLamp, Position = autoAt + new Vector3(0f, 0.022f, -0.004f), Size = new Vector3(0.008f, 0.005f, 0.004f), Color = dark });
             profile.Gauges.Add(new GaugeProfile { Name = Vehicles.Ignition.AutoName, Kind = "lamp", Path = AutoIgnitionLamp, Source = "auto_ignition", Color = new Color(1f, 0.62f, 0.1f) });
-            profile.Controls.Add(new ControlProfile { Name = Vehicles.Ignition.ControlName, Label = "Ignition", Kind = "toggle", Path = IgnitionKey, Action = Vehicles.Ignition.ControlName, Source = "ignition", Axis = Vector3.back, Angle = 45f });
-            profile.Controls.Add(new ControlProfile { Name = Vehicles.Ignition.AutoName, Label = "Auto ignition", Kind = "toggle", Path = AutoIgnitionButton, Action = Vehicles.Ignition.AutoName, Source = "auto_ignition", Default = 1f, Axis = Vector3.forward, Angle = 0f, Press = 0.004f });
+            profile.Controls.Add(new ControlProfile { Name = Vehicles.Ignition.ControlName, Label = L10n.N("Ignition"), Kind = "toggle", Path = IgnitionKey, Action = Vehicles.Ignition.ControlName, Source = "ignition", Axis = Vector3.back, Angle = 45f });
+            profile.Controls.Add(new ControlProfile { Name = Vehicles.Ignition.AutoName, Label = L10n.N("Auto ignition"), Kind = "toggle", Path = AutoIgnitionButton, Action = Vehicles.Ignition.AutoName, Source = "auto_ignition", Default = 1f, Axis = Vector3.forward, Angle = 0f, Press = 0.004f });
         }
 
         internal const string IgnitionLock = "Chassis_IgnitionLock", IgnitionKey = "Chassis_IgnitionKey";
@@ -945,14 +945,14 @@ namespace Chassis.Interior
             parts.Add(new KitPart { Kind = "panel", Name = DomeHousing, Position = domeAt + new Vector3(0f, -0.009f, 0f), Size = new Vector3(0.2f, 0.018f, 0.12f), Color = new Color(0.11f, 0.11f, 0.12f) });
             parts.Add(new KitPart { Kind = "panel", Name = Vehicles.CabinLight.DomeName, Position = domeAt + new Vector3(0f, -0.02f, 0f), Size = new Vector3(0.14f, 0.01f, 0.07f), Color = new Color(0.86f, 0.84f, 0.78f) });
             // Three positions (Auto, On, Off); a click steps through them, the wheel too.
-            profile.Controls.Add(new ControlProfile { Name = Vehicles.CabinLight.ControlName, Label = "Cabin light", Kind = "knob", Min = Vehicles.CabinLight.Auto, Max = Vehicles.CabinLight.Off, Step = 1f, Default = Vehicles.CabinLight.Auto, Path = Vehicles.CabinLight.DomeName, Angle = 0f, Axis = Vector3.up, Press = 0.006f });
+            profile.Controls.Add(new ControlProfile { Name = Vehicles.CabinLight.ControlName, Label = L10n.N("Cabin light"), Kind = "knob", Min = Vehicles.CabinLight.Auto, Max = Vehicles.CabinLight.Off, Step = 1f, Default = Vehicles.CabinLight.Auto, Path = Vehicles.CabinLight.DomeName, Angle = 0f, Axis = Vector3.up, Press = 0.006f });
 
             // The passenger side mirrors the driver across the middle of the cabin.
             float passengerX = 2f * band.center.x - driverX;
             float faceZ = dash.Position.z - dash.Size.z - 0.004f;
             float y = dash.Position.y - Mathf.Min(0.12f, dash.Size.y * 0.5f);
             parts.Add(new KitPart { Kind = "panel", Name = GloveboxLid, Position = new Vector3(passengerX, y, faceZ), Size = new Vector3(0.3f, 0.11f, 0.012f), Color = new Color(0.19f, 0.19f, 0.2f) });
-            profile.Controls.Add(new ControlProfile { Name = Vehicles.Glovebox.ControlName, Label = "Glovebox", Kind = "button", Path = GloveboxLid, Action = Vehicles.Glovebox.ControlName, Axis = Vector3.forward, Press = 0.004f });
+            profile.Controls.Add(new ControlProfile { Name = Vehicles.Glovebox.ControlName, Label = L10n.N("Glovebox"), Kind = "button", Path = GloveboxLid, Action = Vehicles.Glovebox.ControlName, Axis = Vector3.forward, Press = 0.004f });
         }
 
         internal const string GloveboxLid = "Chassis_GloveboxLid", DomeHousing = "Chassis_DomeHousing";

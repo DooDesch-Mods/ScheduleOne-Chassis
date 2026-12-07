@@ -39,11 +39,13 @@ namespace Chassis.Api
         /// ChassisApi.AddKeyHint("mymod.siren", "Siren", c => c.Driver &amp;&amp; ChassisApi.CodeOf(c.Vehicle) == "mymod_cruiser", KeyCode.H);
         /// </code>
         /// </example>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public static void AddKeyHint(string id, string label, Func<KeyHintContext, bool> show, params KeyCode[] keys)
         {
+            var owner = System.Reflection.Assembly.GetCallingAssembly();
             if (keys == null || keys.Length == 0) throw new ArgumentException("a key hint needs at least one key");
             var copy = (KeyCode[])keys.Clone();
-            KeyHints.Add(id, label, show, () => copy);
+            KeyHints.Add(id, label, show, () => copy, owner);
         }
 
         /// <summary>
@@ -54,10 +56,12 @@ namespace Chassis.Api
         /// <param name="label">The text next to the key, e.g. "Siren".</param>
         /// <param name="show">Whether the line shows for the vehicle and seat in <see cref="KeyHintContext"/>; null shows it always.</param>
         /// <param name="key">Read every frame, e.g. <c>() =&gt; myKeyEntry.Value</c> for a MelonPreferences entry.</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public static void AddKeyHint(string id, string label, Func<KeyHintContext, bool> show, Func<KeyCode> key)
         {
+            var owner = System.Reflection.Assembly.GetCallingAssembly();
             if (key == null) throw new ArgumentNullException(nameof(key));
-            KeyHints.Add(id, label, show, () => new[] { key() });
+            KeyHints.Add(id, label, show, () => new[] { key() }, owner);
         }
 
         /// <summary>Removes a key hint a mod added; false when there was none with that id.</summary>

@@ -28,12 +28,12 @@ namespace Chassis.Vehicles
             internal KeyCode Key => _key?.Value ?? _defaultKey;
             internal string Button => _button?.Value?.Trim() ?? "";
 
-            internal void Create(MelonPreferences_Category cat, string label, string what)
+            internal void Create(MelonPreferences_Category cat, string label, string what)   // label and what are English; translated here
             {
-                _key = cat.CreateEntry(Name + "Key", _defaultKey, label + " key",
-                    "Keyboard key that " + what + ". A Unity key name such as " + _defaultKey + "; JoystickButton0 to JoystickButton19 are controller buttons.");
-                _button = cat.CreateEntry(Name + "Button", "", label + " controller button",
-                    "Controller button that " + what + ", as an Input System path such as <Gamepad>/select or <Gamepad>/dpad/left. Most pad buttons already do something in the game (Y opens the phone); pick one that is free while driving. Empty: none.");
+                _key = cat.CreateEntry(Name + "Key", _defaultKey, L10n.T("{0} key", L10n.T(label)),
+                    L10n.T("Keyboard key that {0}. A Unity key name such as {1}; JoystickButton0 to JoystickButton19 are controller buttons.", L10n.T(what), _defaultKey));
+                _button = cat.CreateEntry(Name + "Button", "", L10n.T("{0} controller button", L10n.T(label)),
+                    L10n.T("Controller button that {0}, as an Input System path such as <Gamepad>/select or <Gamepad>/dpad/left. Most pad buttons already do something in the game (Y opens the phone); pick one that is free while driving. Empty: none.", L10n.T(what)));
             }
 
             /// <summary>True in the frame the key or the button went down.</summary>
@@ -107,10 +107,10 @@ namespace Chassis.Vehicles
             try
             {
                 var cat = MelonPreferences.CreateCategory("Chassis");
-                IndicatorLeft.Create(cat, "Left indicator", "switches the left indicator on and off");
-                IndicatorRight.Create(cat, "Right indicator", "switches the right indicator on and off");
-                FirstPerson.Create(cat, "First person", "switches the first-person view in a seat");
-                Ignition.Create(cat, "Ignition", "turns the ignition key of the car you sit in");
+                IndicatorLeft.Create(cat, L10n.N("Left indicator"), L10n.N("switches the left indicator on and off"));
+                IndicatorRight.Create(cat, L10n.N("Right indicator"), L10n.N("switches the right indicator on and off"));
+                FirstPerson.Create(cat, L10n.N("First person"), L10n.N("switches the first-person view in a seat"));
+                Ignition.Create(cat, L10n.N("Ignition"), L10n.N("turns the ignition key of the car you sit in"));
                 Core.Log.Msg("[Bindings] " + IndicatorLeft + ", " + IndicatorRight + ", " + FirstPerson + ", " + Ignition + ".");
             }
             catch (Exception e)

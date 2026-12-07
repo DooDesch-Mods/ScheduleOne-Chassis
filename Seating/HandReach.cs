@@ -41,8 +41,8 @@ namespace Chassis.Seating
             try
             {
                 var cat = MelonLoader.MelonPreferences.CreateCategory("Chassis");
-                var entry = cat.CreateEntry("HandReachesForSwitches", true, "Hand reaches for switches",
-                    "The seated body's hand reaches for the glovebox, the light switch, the cabin light and the ignition before the switch goes. Off: switches go at once.");
+                var entry = cat.CreateEntry("HandReachesForSwitches", true, L10n.T("Hand reaches for switches"),
+                    L10n.T("The seated body's hand reaches for the glovebox, the light switch, the cabin light and the ignition before the switch goes. Off: switches go at once."));
                 Enabled = entry.Value;
                 Core.Log.Msg("[Reach] hand reaches for switches " + (Enabled ? "on" : "off") + " (preference HandReachesForSwitches).");
             }

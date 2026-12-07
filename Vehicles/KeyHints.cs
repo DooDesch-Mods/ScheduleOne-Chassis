@@ -35,6 +35,9 @@ namespace Chassis.Vehicles
         private sealed class Entry
         {
             internal string Id, Label;
+            /// <summary>Assembly of the mod that added the hint; its tables translate the label. Null for Chassis' own hints.</summary>
+            internal System.Reflection.Assembly Owner;
+            internal string Text => L10n.TFor(Owner, Label);
             internal Func<KeyHintContext, bool> Show;
             internal Func<KeyCode[]> Keys;
             /// <summary>Names of the game's own input actions (Controls asset), for keys the player can rebind.</summary>
@@ -45,15 +48,15 @@ namespace Chassis.Vehicles
 
         private static readonly List<Entry> _builtIn = new List<Entry>
         {
-            new Entry { Id = "chassis.firstperson", Label = "First Person", Keys = () => new[] { FirstPersonView.Key },
+            new Entry { Id = "chassis.firstperson", Label = L10n.N("First Person"), Keys = () => new[] { FirstPersonView.Key },
                 Show = c => !c.Pushing && Occupants.Of(Player.Local) != null },
-            new Entry { Id = "chassis.horn", Label = "Horn", Keys = () => new[] { Horn.Key }, Show = c => c.Driver },
-            new Entry { Id = "chassis.ignition", Label = "Ignition", Keys = () => new[] { Bindings.Ignition.Key },
+            new Entry { Id = "chassis.horn", Label = L10n.N("Horn"), Keys = () => new[] { Horn.Key }, Show = c => c.Driver },
+            new Entry { Id = "chassis.ignition", Label = L10n.N("Ignition"), Keys = () => new[] { Bindings.Ignition.Key },
                 Show = c => !c.Pushing && c.Vehicle != null && Occupants.Of(Player.Local) != null && Ignition.Has(c.Vehicle) },
-            new Entry { Id = "chassis.indicators", Label = "Indicators", Keys = () => new[] { Indicators.LeftKey, Indicators.RightKey },
+            new Entry { Id = "chassis.indicators", Label = L10n.N("Indicators"), Keys = () => new[] { Indicators.LeftKey, Indicators.RightKey },
                 Show = c => c.Driver && Indicators.CanSignal(c.Vehicle, c.Profile), Last = true },
-            new Entry { Id = "chassis.push", Label = "Push", Show = c => c.Pushing, Buttons = new[] { "Motion" } },
-            new Entry { Id = "chassis.letgo", Label = "Let Go", Show = c => c.Pushing, Buttons = new[] { "Interact" } },
+            new Entry { Id = "chassis.push", Label = L10n.N("Push"), Show = c => c.Pushing, Buttons = new[] { "Motion" } },
+            new Entry { Id = "chassis.letgo", Label = L10n.N("Let Go"), Show = c => c.Pushing, Buttons = new[] { "Interact" } },
         };
 
         private static readonly List<Entry> _mods = new List<Entry>();
@@ -75,12 +78,12 @@ namespace Chassis.Vehicles
         private static string _shownSig;
         private static bool _loaded;   // the strip took the module, so a missing module later was removed by the game
 
-        internal static void Add(string id, string label, Func<KeyHintContext, bool> show, Func<KeyCode[]> keys)
+        internal static void Add(string id, string label, Func<KeyHintContext, bool> show, Func<KeyCode[]> keys, System.Reflection.Assembly owner = null)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("a key hint needs an id");
             if (string.IsNullOrEmpty(label)) throw new ArgumentException("a key hint needs a label");
             _mods.RemoveAll(e => e.Id == id);
-            _mods.Add(new Entry { Id = id, Label = label, Show = show, Keys = keys });
+            _mods.Add(new Entry { Id = id, Label = label, Show = show, Keys = keys, Owner = owner });
             _failed.Remove(id);
             Core.Log.Msg("[KeyHints] a mod added '" + label + "' (" + id + ").");
         }
@@ -206,7 +209,7 @@ namespace Chassis.Vehicles
                 var e = _shown[i];
                 if (e.Buttons != null) foreach (var b in e.Buttons) _sig.Append(b).Append(' ');
                 else foreach (var k in _shownKeys[i]) _sig.Append(k).Append(' ');
-                _sig.Append(e.Label);
+                _sig.Append(e.Text);
             }
             return _sig.ToString();
         }
@@ -233,7 +236,7 @@ namespace Chassis.Vehicles
                 else stand = KeyActions(e, _shownKeys[i], map, i, actions, prompts);
                 if (actions.Count == 0) { Core.Log.Warning("[KeyHints] '" + e.Label + "' has no key the hints can draw - not shown."); continue; }
                 var descriptor = Create<InputPromptsDescriptorData>();
-                PromptName.Set(descriptor, e.Label);
+                PromptName.Set(descriptor, e.Text);
                 descriptor.DisplayColor = Color.white;
                 descriptor.Actions = actions;
                 data.Descriptors.Add(descriptor);

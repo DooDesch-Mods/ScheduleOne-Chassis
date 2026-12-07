@@ -278,12 +278,12 @@ namespace Chassis.Rideables
                     if (!IsDemo(__instance) || __instance.IsPlayerOwned) return;
                     if (__instance.CurrentPlayerOccupancy < __instance.Capacity)
                     {
-                        __instance.intObj.SetMessage("Enter vehicle");
+                        __instance.intObj.SetMessage(L10n.T("Enter vehicle"));
                         __instance.intObj.SetInteractableState(InteractableObject.EInteractableState.Default);
                     }
                     else
                     {
-                        __instance.intObj.SetMessage("Vehicle full");
+                        __instance.intObj.SetMessage(L10n.T("Vehicle full"));
                         __instance.intObj.SetInteractableState(InteractableObject.EInteractableState.Invalid);
                     }
                 }

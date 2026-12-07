@@ -79,8 +79,8 @@ namespace Chassis.Vehicles
             try
             {
                 var cat = MelonPreferences.CreateCategory("Chassis");
-                _ownEntry = cat.CreateEntry("GloveboxOwnStorage", true, "Glovebox own storage",
-                    "true: the glovebox has its own 2-4 slots. false: the glovebox opens the vehicle's trunk (vanilla-compatible); items in the own glovebox stay there until this is true again.");
+                _ownEntry = cat.CreateEntry("GloveboxOwnStorage", true, L10n.T("Glovebox own storage"),
+                    L10n.T("true: the glovebox has its own 2-4 slots. false: the glovebox opens the vehicle's trunk (vanilla-compatible); items in the own glovebox stay there until this is true again."));
                 Core.Log.Msg("[Glovebox] mode " + (OwnStorage ? "own storage" : "trunk") + " (preference GloveboxOwnStorage = " + _ownEntry.Value + ").");
             }
             catch (Exception e) { Core.Log.Warning("[Glovebox] reading the GloveboxOwnStorage preference failed - own storage is used: " + e.Message); }
@@ -187,7 +187,7 @@ namespace Chassis.Vehicles
                 Core.Log.Msg("[Glovebox] the glovebox of " + Registry.Name(lv) + " is open for another player - not opened.");
                 var hints = Singleton<HintDisplay>.Instance;
                 if (hints == null) { Core.Log.Warning("[Glovebox] no hint display - the refusal shows only in this log."); return; }
-                hints.ShowHint(BusyHint, 3f, null);
+                hints.ShowHint(L10n.T("Someone else has the glovebox open."), 3f, null);
                 Core.Log.Msg("[Glovebox] hint shown: " + BusyHint);
                 return;
             }

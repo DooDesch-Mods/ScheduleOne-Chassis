@@ -156,7 +156,7 @@ namespace Chassis.Instruments
             try
             {
                 var cat = MelonLoader.MelonPreferences.CreateCategory("Chassis");
-                var entry = cat.CreateEntry("SpeedUnit", "kmh", "Speed unit", "kmh or mph: the speedometer and the odometer in the cars.");
+                var entry = cat.CreateEntry("SpeedUnit", "kmh", L10n.T("Speed unit"), L10n.T("kmh or mph: the speedometer and the odometer in the cars."));
                 string unit = (entry.Value ?? string.Empty).Trim().ToLowerInvariant();
                 Mph = unit == "mph";
                 if (unit != "mph" && unit != "kmh") Core.Log.Warning("[Gauges] SpeedUnit '" + entry.Value + "' is neither kmh nor mph - km/h it is.");

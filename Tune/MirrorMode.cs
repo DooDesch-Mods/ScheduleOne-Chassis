@@ -11,7 +11,7 @@ namespace Chassis.Tune
     /// </summary>
     internal static class MirrorMode
     {
-        internal static readonly string[] Names = { "Off", "Rear Only", "Rear + Side", "+ Nearby Cars" };
+        internal static readonly string[] Names = { L10n.N("Off"), L10n.N("Rear Only"), L10n.N("Rear + Side"), L10n.N("+ Nearby Cars") };
         internal const int Off = 0, RearOnly = 1, RearSide = 2, Nearby = 3;
         private const int DefaultMode = RearSide;
         internal const string RowName = "Chassis_Mirrors";
@@ -25,8 +25,8 @@ namespace Chassis.Tune
             try
             {
                 var cat = MelonPreferences.CreateCategory("Chassis");
-                _entry = cat.CreateEntry("Mirrors", DefaultMode, "Mirrors",
-                    "Which live car mirrors render: 0 Off, 1 Rear Only, 2 Rear + Side (own car), 3 + Nearby Cars (also the mirrors of up to three cars nearby, on foot too). Also in the game's graphics settings.");
+                _entry = cat.CreateEntry("Mirrors", DefaultMode, L10n.T("Mirrors"),
+                    L10n.T("Which live car mirrors render: 0 Off, 1 Rear Only, 2 Rear + Side (own car), 3 + Nearby Cars (also the mirrors of up to three cars nearby, on foot too). Also in the game's graphics settings."));
                 Core.Log.Msg("[Mirror] mode " + Names[Mode] + " (preference Mirrors = " + _entry.Value + ").");
             }
             catch (Exception e) { Core.Log.Warning("[Mirror] reading the Mirrors preference failed - Rear + Side is used: " + e.Message); }

@@ -16,9 +16,9 @@ namespace Chassis.Tune
     internal static class Reflections
     {
         /// <summary>Quality steps, indexed by <see cref="Level"/>.</summary>
-        internal static readonly string[] Names = { "Low", "Medium", "High", "Ultra" };
+        internal static readonly string[] Names = { L10n.N("Low"), L10n.N("Medium"), L10n.N("High"), L10n.N("Ultra") };
         /// <summary>The settings row: Off first, then <see cref="Names"/>; row index = stored value + 1.</summary>
-        private static readonly string[] RowNames = { "Off", "Low", "Medium", "High", "Ultra" };
+        private static readonly string[] RowNames = { L10n.N("Off"), L10n.N("Low"), L10n.N("Medium"), L10n.N("High"), L10n.N("Ultra") };
         private const int DefaultLevel = 1, OffValue = -1;
         private const string RowName = "Chassis_Reflections";
 
@@ -56,8 +56,8 @@ namespace Chassis.Tune
             try
             {
                 var cat = MelonPreferences.CreateCategory("Chassis");
-                _entry = cat.CreateEntry("Reflections", DefaultLevel, "Chrome reflections",
-                    "How sharp and how fresh chrome paint and the car mirrors reflect the street: -1 Off, 0 Low, 1 Medium, 2 High, 3 Ultra. Off renders no chrome reflections, the mirrors render at Low. Also in the game's graphics settings.");
+                _entry = cat.CreateEntry("Reflections", DefaultLevel, L10n.T("Chrome reflections"),
+                    L10n.T("How sharp and how fresh chrome paint and the car mirrors reflect the street: -1 Off, 0 Low, 1 Medium, 2 High, 3 Ultra. Off renders no chrome reflections, the mirrors render at Low. Also in the game's graphics settings."));
                 if (_entry.Value < OffValue || _entry.Value >= Names.Length)
                     Core.Log.Warning("[Reflections] preference Reflections = " + _entry.Value + " is outside -1 to 3 - " + Label + " is used.");
                 Core.Log.Msg("[Reflections] " + Label + " (preference Reflections = " + _entry.Value + ").");
@@ -113,9 +113,9 @@ namespace Chassis.Tune
         {
             Transform quality = SettingsRow.RowOf(dropdownOwner);
             if (quality == null) { Core.Log.Warning("[Reflections] no layout group above the Quality dropdown - no Reflections or Mirrors row."); return; }
-            var reflections = SettingsRow.Add(quality, quality, RowName, "Reflections", RowNames, Off ? 0 : Level + 1, i => Set(i - 1), "[Reflections]");
+            var reflections = SettingsRow.Add(quality, quality, RowName, L10n.T("Reflections"), RowNames, Off ? 0 : Level + 1, i => Set(i - 1), "[Reflections]");
             if (reflections == null) return;
-            SettingsRow.Add(quality, reflections, MirrorMode.RowName, "Mirrors", MirrorMode.Names, MirrorMode.Mode, MirrorMode.Set, "[Mirror]");
+            SettingsRow.Add(quality, reflections, MirrorMode.RowName, L10n.T("Mirrors"), MirrorMode.Names, MirrorMode.Mode, MirrorMode.Set, "[Mirror]");
         }
     }
 }
