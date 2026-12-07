@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Chassis.Net;
 using Chassis.Vehicles;
+using DooDesch.Compat;
 using HarmonyLib;
 
 namespace Chassis.Rideables
@@ -371,7 +372,7 @@ namespace Chassis.Rideables
             var car = CarAt(i, out string name);
             if (car == null || car.intObj == null) return "showroom press: no car at index " + i;
             car.intObj.onHovered.Invoke();
-            string seen = "prompt '" + car.intObj.message + "' state " + car.intObj.interactionState;
+            string seen = "prompt '" + GameCompat.Get<string>(car.intObj, "_currentMessage", "message") + "' state " + car.intObj.interactionState;
             if (interact) car.intObj.onInteractStart.Invoke();
             return "showroom press " + name + ": " + seen + (interact ? ", interacted" : "");
         }

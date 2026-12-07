@@ -1,6 +1,7 @@
 using System;
 using Chassis.Instruments;
 using Chassis.Net;
+using DooDesch.Compat;
 using HarmonyLib;
 
 namespace Chassis.Vehicles
@@ -21,19 +22,31 @@ namespace Chassis.Vehicles
             catch (Exception e) { Core.Log.Error("[Save] reading Chassis' files before the save failed: " + e); }
         }
 
+        private static void Keep(object approved, string file)
+        {
+            if (!(GameCompat.Call(approved, new[] { "Contains" }, file) is bool known))
+            {
+                Core.Log.Warning("[Save] could not ask the game's list of kept files for '" + file + "'.");
+                return;
+            }
+            if (!known) GameCompat.Call(approved, new[] { "Add" }, file);
+        }
+
         private static void Postfix(GameSaveManager __instance)
         {
             if (!ChassisNet.IsHost) return;
             try
             {
-                var approved = __instance.ApprovedBaseLevelPaths;
+                // 0.4.7: public ApprovedBaseLevelPaths, 0.4.8: private _approvedBaseLevelPaths; the list type differs
+                // per backend, so it is used through its methods.
+                object approved = GameCompat.Get<object>(__instance, "_approvedBaseLevelPaths", "ApprovedBaseLevelPaths");
                 if (approved == null) Core.Log.Warning("[Save] the game has no list of kept files - Chassis' files may be deleted at the end of the save.");
                 else
                 {
-                    if (!approved.Contains(Fleet.FileName)) approved.Add(Fleet.FileName);
-                    if (!approved.Contains(Store.FileName)) approved.Add(Store.FileName);
-                    if (!approved.Contains(Tune.State.FileName)) approved.Add(Tune.State.FileName);
-                    if (!approved.Contains(Glovebox.FileName)) approved.Add(Glovebox.FileName);
+                    Keep(approved, Fleet.FileName);
+                    Keep(approved, Store.FileName);
+                    Keep(approved, Tune.State.FileName);
+                    Keep(approved, Glovebox.FileName);
                 }
             }
             catch (Exception e) { Core.Log.Error("[Save] could not mark Chassis' files as kept: " + e); }

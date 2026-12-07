@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using Chassis.Api;
 using Chassis.Net;
+using DooDesch.Compat;
 using HarmonyLib;
 
 namespace Chassis.Vehicles
@@ -408,20 +409,24 @@ namespace Chassis.Vehicles
                 try
                 {
                     if (choiceLabel != "BUY_CASH" && choiceLabel != "BUY_ONLINE") return;
-                    var listing = __instance.selectedVehicle;
+                    // The selected listing is a public field on 0.4.7 and a private one on 0.4.8; its price is a field
+                    // on 0.4.7 and a property on 0.4.8.
+                    object listing = GameCompat.Get<object>(__instance, "_selectedVehicle", "selectedVehicle");
                     if (listing == null) { Core.Log.Warning("[Fleet] purchase without a selected vehicle - not announced."); return; }
+                    string vehicleCode = GameCompat.Get<string>(listing, "vehicleCode");
+                    float price = GameCompat.Get<float>(listing, "Price", "price");
                     // The same balance check vanilla makes next; a purchase that will not happen is not announced.
                     var money = NetworkSingleton<GameMoneyManager>.Instance;
                     float balance = choiceLabel == "BUY_CASH" ? money.cashBalance : money.onlineBalance;
-                    if (balance < listing.price)
+                    if (balance < price)
                     {
-                        Core.Log.Msg("[Fleet] '" + listing.vehicleCode + "' purchase with " + choiceLabel + " will fail (balance " + balance + " < " + listing.price + ") - not announced.");
+                        Core.Log.Msg("[Fleet] '" + vehicleCode + "' purchase with " + choiceLabel + " will fail (balance " + balance + " < " + price + ") - not announced.");
                         return;
                     }
                     string me = MyCode();
                     if (me.Length == 0) { Core.Log.Warning("[Fleet] no local player code - the new vehicle will belong to the host."); return; }
-                    ChassisNet.ToHost("req.bought", me, listing.vehicleCode);
-                    Core.Log.Msg("[Fleet] announced a '" + listing.vehicleCode + "' purchase by " + me + " (" + choiceLabel + ").");
+                    ChassisNet.ToHost("req.bought", me, vehicleCode);
+                    Core.Log.Msg("[Fleet] announced a '" + vehicleCode + "' purchase by " + me + " (" + choiceLabel + ").");
                 }
                 catch (Exception e) { Core.Log.Error("[Fleet] could not announce the purchase - the vehicle will belong to the host: " + e); }
             }
