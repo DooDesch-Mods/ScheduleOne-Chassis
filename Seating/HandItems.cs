@@ -145,7 +145,7 @@ namespace Chassis.Seating
             return weapon && !FirstPersonView.Active;
         }
 
-        private static string _blockLogged;
+        private static bool _blockKept;
         private static string _scrollLogged;
 
 #if DEBUG
@@ -162,7 +162,7 @@ namespace Chassis.Seating
             if (_depth++ > 0) return;
             try
             {
-                if (__instance == null || !Blocks(__instance, out bool weapon)) return;
+                if (__instance == null || !Blocks(__instance, out bool weapon)) { _blockKept = false; return; }
                 var gi = Singleton<GameInput>.Instance;
                 if (gi == null) { Core.Log.Warning("[Items] no GameInput, the item's input is not blocked this frame."); return; }
                 Take(Held(gi), GameInput.ButtonCode.PrimaryClick, _heldOff);
@@ -174,9 +174,16 @@ namespace Chassis.Seating
                 }
                 if ((_heldOff.Count > 0 || _downOff.Count > 0))
                 {
-                    string why = Interop.TypeName(__instance) + (Instruments.Cockpit.Hovered != null ? ": cockpit control hovered" : ": weapon in the chase view");
-                    if (_blockLogged != why) { _blockLogged = why; Core.Log.Msg("[Items] mouse input kept from " + why + "."); }
+                    // Logged once per switch into the kept state; the reason can flip every frame (hovered object
+                    // changes), so it is not part of the dedup key.
+                    if (!_blockKept)
+                    {
+                        _blockKept = true;
+                        string why = Interop.TypeName(__instance) + (Instruments.Cockpit.Hovered != null ? ": cockpit control hovered" : ": weapon in the chase view");
+                        Core.Log.Msg("[Items] mouse input kept from " + why + ".");
+                    }
                 }
+                else _blockKept = false;
             }
             catch (Exception e) { Core.Log.Error("[Items] blocking the item's input failed this frame: " + e.Message); }
         }
@@ -461,7 +468,7 @@ namespace Chassis.Seating
             _depth = 0;
             _heldOff.Clear(); _downOff.Clear();
             _wasSeated = false; _vmHidden = false; _avatarItemHidden = false;
-            _refusedLogged = null; _blockLogged = null;
+            _refusedLogged = null; _blockKept = false;
             _ignoredForShot.Clear(); _shotLogged = false;
             _heldSolids.Clear(); _owners.Clear();
         }
