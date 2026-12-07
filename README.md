@@ -16,7 +16,7 @@
 ![Status](https://img.shields.io/badge/status-working-brightgreen)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/chassis.svg)](https://polyfill.doomods.com/mod/chassis)
 
-[![MLVScan Chassis.dll](https://mlvscan.com/attestations/att_PqYCD58KHjaGh4-oT5LFr1oQ/badge.svg)](https://mlvscan.com/attestations/att_PqYCD58KHjaGh4-oT5LFr1oQ)
+[![MLVScan Chassis.dll](https://mlvscan.com/attestations/att_fa_p_s9FiJTmlElkEOMjkFfU/badge.svg)](https://mlvscan.com/attestations/att_fa_p_s9FiJTmlElkEOMjkFfU)
 
 ![Chassis](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/header.jpg)
 
