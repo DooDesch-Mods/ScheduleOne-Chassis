@@ -4,6 +4,11 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.15.2] - 2026-12-07
+
+### Fixed
+- Log spam gone while seated with a weapon in hand.
+
 ## [1.15.1] - 2026-12-07
 
 ### Changed
