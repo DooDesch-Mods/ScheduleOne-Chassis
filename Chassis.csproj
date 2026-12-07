@@ -16,6 +16,10 @@
     <Compile Remove="Examples/**" />
   </ItemGroup>
 
+  <!-- Linked GameCompat source: one DLL for game 0.4.7 and 0.4.8. MUST come after the Workspace Remove. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props')" />
+
   <!-- Translations: links DooDesch.Localization.L10n and embeds Localization/*.json (Workspace/build/L10n.props). After the Workspace Remove. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/L10n.props')" />
 
@@ -68,6 +72,13 @@
     <GameManagedPath>$(WorkspaceLibPath)/$(Backend)/game</GameManagedPath>
     <MelonLoaderPath>$(WorkspaceLibPath)/$(Backend)/melonloader</MelonLoaderPath>
   </PropertyGroup>
+
+  <!-- Only the 0.4.8 reference set ships Unity.Localization. Its LocalizedString appears in overloads of game methods
+       the code calls (InteractableObject.SetMessage), so the compiler needs the assembly to resolve them. The 0.4.7
+       set has no such file and the reference drops out. -->
+  <ItemGroup Condition="Exists('$(GameManagedPath)/Unity.Localization.dll')">
+    <Reference Include="Unity.Localization"><HintPath>$(GameManagedPath)/Unity.Localization.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="Compat/GlobalUsings.Il2Cpp.cs" Condition="'$(Backend)' != 'il2cpp'" />

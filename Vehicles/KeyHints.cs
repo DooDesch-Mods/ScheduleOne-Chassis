@@ -236,7 +236,7 @@ namespace Chassis.Vehicles
                 else stand = KeyActions(e, _shownKeys[i], map, i, actions, prompts);
                 if (actions.Count == 0) { Core.Log.Warning("[KeyHints] '" + e.Label + "' has no key the hints can draw - not shown."); continue; }
                 var descriptor = Create<InputPromptsDescriptorData>();
-                descriptor.DisplayName = e.Text;
+                PromptName.Set(descriptor, e.Text);
                 descriptor.DisplayColor = Color.white;
                 descriptor.Actions = actions;
                 data.Descriptors.Add(descriptor);
