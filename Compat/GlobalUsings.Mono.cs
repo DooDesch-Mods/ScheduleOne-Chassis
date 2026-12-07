@@ -7,6 +7,7 @@
 // an alias instead.
 
 global using UnityEngine;
+global using DooDesch.Localization;       // L10n
 global using ScheduleOne.DevUtilities;    // NetworkSingleton<T>, Singleton<T>, PlayerSingleton<T>
 global using ScheduleOne.PlayerScripts;   // Player (Player.Local), PlayerCamera, PlayerMovement
 global using ScheduleOne.Vehicles;        // LandVehicle, VehicleSeat, VehicleCamera

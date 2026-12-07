@@ -40,8 +40,8 @@ namespace Chassis.Seating
             try
             {
                 var cat = MelonLoader.MelonPreferences.CreateCategory("Chassis");
-                var entry = cat.CreateEntry("HeadFollowsView", true, "Head follows the view",
-                    "Seated players' heads turn where they look. Off: heads turn towards the nearest player, as in vanilla.");
+                var entry = cat.CreateEntry("HeadFollowsView", true, L10n.T("Head follows the view"),
+                    L10n.T("Seated players' heads turn where they look. Off: heads turn towards the nearest player, as in vanilla."));
                 Enabled = entry.Value;
                 Core.Log.Msg("[Head] seated heads follow the view " + (Enabled ? "on" : "off") + " (preference HeadFollowsView).");
             }

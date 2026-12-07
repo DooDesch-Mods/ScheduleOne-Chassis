@@ -42,8 +42,8 @@ namespace Chassis.Seating
             try
             {
                 var cat = MelonLoader.MelonPreferences.CreateCategory("Chassis");
-                var entry = cat.CreateEntry("StartInFirstPerson", false, "Start in first person",
-                    "Entering a vehicle starts in first person. Off: the view you had when you last left a vehicle.");
+                var entry = cat.CreateEntry("StartInFirstPerson", false, L10n.T("Start in first person"),
+                    L10n.T("Entering a vehicle starts in first person. Off: the view you had when you last left a vehicle."));
                 StartInFirstPerson = entry.Value;
                 Core.Log.Msg("[View] start in first person " + (StartInFirstPerson ? "on" : "off") + " (preference StartInFirstPerson).");
             }

@@ -363,7 +363,7 @@ namespace Chassis.Vehicles
                 try
                 {
                     if (!__instance.IsPlayerOwned || CanEnter(__instance, out _)) return;
-                    __instance.intObj.SetMessage("Locked");
+                    __instance.intObj.SetMessage(L10n.T("Locked"));
                     __instance.intObj.SetInteractableState(InteractableObject.EInteractableState.Invalid);
                 }
                 catch (Exception e) { Core.Log.Error("[Fleet] could not show the locked prompt: " + e.Message); }

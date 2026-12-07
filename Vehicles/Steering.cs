@@ -26,8 +26,8 @@ namespace Chassis.Vehicles
             try
             {
                 var cat = MelonLoader.MelonPreferences.CreateCategory("Chassis");
-                var entry = cat.CreateEntry("SpeedSteering", true, "Speed steering",
-                    "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.");
+                var entry = cat.CreateEntry("SpeedSteering", true, L10n.T("Speed steering"),
+                    L10n.T("The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering."));
                 Enabled = entry.Value;
                 Core.Log.Msg("[Steering] speed steering " + (Enabled ? "on" : "off") + " (preference SpeedSteering).");
             }

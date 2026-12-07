@@ -57,7 +57,7 @@ namespace Chassis.Tune
             {
                 dropdown.onValueChanged = new GameDropdown.DropdownEvent();
                 dropdown.ClearOptions();
-                for (int i = 0; i < names.Length; i++) dropdown.options.Add(new GameDropdown.OptionData(names[i]));
+                for (int i = 0; i < names.Length; i++) dropdown.options.Add(new GameDropdown.OptionData(L10n.T(names[i])));
                 dropdown.SetValueWithoutNotify(current);
                 dropdown.RefreshShownValue();
 #if IL2CPP
@@ -70,7 +70,7 @@ namespace Chassis.Tune
             {
                 selector.OnChanged = new UnityEngine.Events.UnityEvent<GameMenuOption>();
                 selector.ClearOptions();
-                for (int i = 0; i < names.Length; i++) selector.AddOption(new GameMenuOption(i, names[i], null));
+                for (int i = 0; i < names.Length; i++) selector.AddOption(new GameMenuOption(i, L10n.T(names[i]), null));
                 selector.SetCurrentOptionWithoutNotify(current);
 #if IL2CPP
                 selector.OnChanged.AddListener((Action<GameMenuOption>)(o => onSet(o.optionID)));
@@ -82,6 +82,19 @@ namespace Chassis.Tune
             int labels = 0;
             foreach (var t in row.GetComponentsInChildren<GameUiText>(true))
                 if (t != null && string.Equals(t.text, "Quality", StringComparison.OrdinalIgnoreCase)) { t.text = label; labels++; }
+            if (labels == 0)
+            {
+                // The game's own text is translated from 0.4.8 on, so the English "Quality" no longer matches: the row's
+                // label is the first text that is not inside the dropdown or the popup selector.
+                foreach (var t in row.GetComponentsInChildren<GameUiText>(true))
+                {
+                    if (t == null) continue;
+                    if (dropdown != null && t.transform.IsChildOf(dropdown.transform)) continue;
+                    if (selector != null && t.transform.IsChildOf(selector.transform)) continue;
+                    t.text = label; labels++;
+                    break;
+                }
+            }
             if (labels == 0) Core.Log.Warning(tag + " no 'Quality' label in the copied row - it keeps the copied name.");
             Core.Log.Msg(tag + " settings row " + label + " added under " + after.name + " (" + (dropdown != null ? "dropdown" : "") + (dropdown != null && selector != null ? " and " : "") + (selector != null ? "popup selector" : "") + "), showing " + names[current] + ".");
             return row.transform;
