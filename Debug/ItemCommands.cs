@@ -104,7 +104,14 @@ namespace Chassis.Debugging
                 case "ray": Say("items ray: " + Ray()); break;
                 case "cop": Say("items cop: " + Cop()); break;
                 case "seats": Say("items seats: " + Seats()); break;
-                case "target": Say("items target: " + Target(p.Length > 3 ? float.Parse(p[3], CultureInfo.InvariantCulture) : 8f, p.Length > 4 && p[4].ToLowerInvariant() == "cop")); break;
+                case "target":
+                {
+                    // items target [metres] [cop|<part of an NPC's name>]
+                    string who = p.Length > 4 ? p[4] : null;
+                    bool cop = who != null && who.ToLowerInvariant() == "cop";
+                    Say("items target: " + Target(p.Length > 3 ? float.Parse(p[3], CultureInfo.InvariantCulture) : 8f, cop, cop ? null : who));
+                    break;
+                }
                 case "hp": Say("items hp: " + (_aimed != null ? SeatRig.Who(_aimed) + " health " + Hp(_aimed) : "no NPC aimed at, use 'chassis items aim'")); break;
                 case "aimfix":
                     Say("items aimfix: " + (_aimed != null ? SeatRig.Who(_aimed) + ", " + FirstPersonView.Nudge(_aimed.transform.position + Vector3.up * 1.2f) : "no NPC aimed at, use 'chassis items target'"));
@@ -477,7 +484,7 @@ namespace Chassis.Debugging
         /// </summary>
         /// <summary>Puts the nearest civilian (or, with <paramref name="police"/>, officer) on foot <paramref name="dist"/> m
         /// ahead of the camera, facing the car, and turns the view onto its chest.</summary>
-        private static string Target(float dist, bool police)
+        private static string Target(float dist, bool police, string name = null)
         {
             var lp = Player.Local;
             if (lp == null || lp.CurrentVehicle == null) return "not in a vehicle";
@@ -487,6 +494,7 @@ namespace Chassis.Debugging
             {
                 if (n == null || n.IsInVehicle || !n.IsConscious || !n.gameObject.activeInHierarchy || n.Movement == null) continue;
                 if ((n.As<GamePoliceOfficer>() != null) != police) continue;
+                if (!string.IsNullOrEmpty(name) && !NameHas(n, name)) continue;
                 float d = Vector3.Distance(n.transform.position, car.position);
                 if (d < bd) { bd = d; best = n; }
             }
@@ -502,7 +510,29 @@ namespace Chassis.Debugging
             _holdSpot = spot;
             _holdRot = Quaternion.LookRotation(-fwd);
             return SeatRig.Who(best) + " put " + dist.ToString("F1", CultureInfo.InvariantCulture) + " m ahead at " + spot.ToString("F2") + ", health " + Hp(best) + ", "
-                + FirstPersonView.LookAt(spot + Vector3.up * 1.2f);
+                + Hitbox(best) + ", " + FirstPersonView.LookAt(spot + Vector3.up * 1.2f);
+        }
+
+        /// <summary>Whether the NPC's name or object name holds the text; an NPC whose name the game cannot give is matched by its object name.</summary>
+        private static bool NameHas(NPC n, string part)
+        {
+            string shown;
+            try { shown = SeatRig.Who(n); }
+            catch (Exception) { Core.Log.Warning("[Items] name of NPC object " + n.name + " has no readable name, matched by its object name."); shown = n.name; }
+            return shown.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0 || n.name.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>What a bullet can find on an NPC: the avatar's state and how many of its colliders are on.</summary>
+        private static string Hitbox(NPC n)
+        {
+            int on = 0, all = 0;
+            foreach (var c in n.GetComponentsInChildren<Collider>(true))
+            {
+                if (c == null || c.isTrigger) continue;
+                all++;
+                if (c.enabled && c.gameObject.activeInHierarchy) on++;
+            }
+            return Interop.TypeName(n) + ", avatar " + (n.Avatar != null && n.Avatar.gameObject.activeInHierarchy ? "active" : "inactive") + ", solid colliders on " + on + "/" + all;
         }
 
         private static string Hp(NPC n) => n != null && n.Health != null ? n.Health.Health.ToString("F0", CultureInfo.InvariantCulture) : "-";
