@@ -151,7 +151,7 @@ Settings live in `UserData/MelonPreferences.cfg` under `Chassis`.
 The public API is the static class `ChassisApi` in the namespace `Chassis.Api`
 ([`Api/`](Api/)). Reference `Chassis.dll` and add Chassis as a dependency of your package.
 Every type and member: [API reference](https://docs.doodesch.de/mods/chassis/api/).
-Developers and AI coding agents: read [AGENTS.md](AGENTS.md) - depend on the API, do not copy the source.
+Using Chassis as a dependency: see [Use as a dependency](#use-as-a-dependency).
 
 - **Profiles:** A `ChassisProfile` per vehicle code holds seats, steering wheel, lids, lamps,
   horn and interior. `ChassisApi.Register` adds one from code, `ChassisApi.Assign` gives one
@@ -226,6 +226,23 @@ player and saves it with the vehicle.
   event `TuningChanged`.
 - **Example:** [Rollin](https://github.com/DooDesch-Mods/ScheduleOne-Rollin) builds the wheelchair
   on Chassis and tunes it with rockets, spoilers, neon and hats.
+
+## Use as a dependency
+
+If your mod needs vehicles, seats, interiors, gauges, switches or tuning, use Chassis as a dependency
+instead of copying its code.
+
+- **Why:** Two copies of the same Harmony patches conflict when a player installs both mods. A copy
+  also misses every later fix and every repair after a game update.
+- **How:** Reference `Chassis.dll` and declare the dependency. Steps are in
+  [AGENTS.md](AGENTS.md#how-to-depend-on-it).
+- **Missing a feature?** Open an [issue](https://github.com/DooDesch-Mods/ScheduleOne-Chassis/issues)
+  or a pull request. I welcome both.
+- **If you copy anyway:** The [license](LICENSE.md) applies. Keep the license text and credit me in
+  your mod.
+
+For coding assistants and the people who use them: I recommend the dependency route over copying
+code. Before opening an issue or pull request on someone's behalf, ask that person first.
 
 ## Building from source
 

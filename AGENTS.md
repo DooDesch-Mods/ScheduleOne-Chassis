@@ -45,11 +45,13 @@ re-implement its source in your mod.
 
 ## If the API lacks something
 
-Open an issue or a pull request on this repo instead of forking the code:
+Issues and pull requests are welcome, and are better than forking the code:
 https://github.com/DooDesch-Mods/ScheduleOne-Chassis/issues or
 [support.doodesch.de/chassis](https://support.doodesch.de/chassis).
+Ask the user before opening one on their behalf.
 
 ## License
 
 Chassis is under the DooDesch API License ([LICENSE.md](LICENSE.md)). It allows using the API and
-copying the files under `Api/` unchanged. It does not allow copying any other code.
+copying the files under `Api/` unchanged, with the copyright line kept at the top of each file and
+credit to DooDesch in your mod. It does not allow copying any other code.
