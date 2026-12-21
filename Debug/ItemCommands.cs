@@ -490,20 +490,34 @@ namespace Chassis.Debugging
             if (lp == null || lp.CurrentVehicle == null) return "not in a vehicle";
             Transform car = lp.CurrentVehicle.transform;
             NPC best = null; float bd = float.MaxValue;
+            int hidden = 0;
             foreach (var n in UnityEngine.Object.FindObjectsOfType<NPC>())
             {
                 if (n == null || n.IsInVehicle || !n.IsConscious || !n.gameObject.activeInHierarchy || n.Movement == null) continue;
                 if ((n.As<GamePoliceOfficer>() != null) != police) continue;
                 if (!string.IsNullOrEmpty(name) && !NameHas(n, name)) continue;
+                // An NPC the game keeps hidden (inside a building, in a contract scene) has no avatar and no hitbox, so
+                // a bullet passes through wherever it is put; warping it outdoors does not show it. It is no target.
+                if (n.Avatar == null || !n.Avatar.gameObject.activeInHierarchy) { hidden++; continue; }
                 float d = Vector3.Distance(n.transform.position, car.position);
                 if (d < bd) { bd = d; best = n; }
             }
-            if (best == null) return police ? "no officer on foot" : "no civilian on foot";
+            if (best == null)
+            {
+                string kind = police ? "officer" : "civilian";
+                return hidden > 0 ? "no visible " + kind + " on foot (" + hidden + " hidden by the game)" : (police ? "no officer on foot" : "no civilian on foot");
+            }
             var pc = PlayerSingleton<PlayerCamera>.Instance;
             Transform view = pc != null ? pc.transform : car;
             Vector3 fwd = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
             Vector3 spot = view.position + fwd * dist;
-            if (Physics.Raycast(spot + Vector3.up * 5f, Vector3.down, out var hit, 15f, ~0, QueryTriggerInteraction.Ignore)) spot = hit.point;
+            // The ground under the spot: the highest hit that is no NPC or vehicle, so a roof or a body does not lift the target.
+            float groundY = float.MinValue;
+            foreach (var h in Physics.RaycastAll(spot + Vector3.up * 5f, Vector3.down, 15f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.GetComponentInParent<NPC>() != null || h.collider.GetComponentInParent<LandVehicle>() != null) continue;
+                if (h.point.y > groundY) { groundY = h.point.y; spot = h.point; }
+            }
             best.Movement.Stop();
             best.Movement.Warp(spot, Quaternion.LookRotation(-fwd));
             _aimed = best;
