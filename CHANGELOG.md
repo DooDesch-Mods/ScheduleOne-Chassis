@@ -4,6 +4,11 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.15.3] - 2026-12-22
+
+### Fixed
+- The game no longer closes at random while starting with Chassis installed.
+
 ## [1.15.2] - 2026-12-07
 
 ### Fixed
