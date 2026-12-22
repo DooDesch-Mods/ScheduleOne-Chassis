@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+#if IL2CPP
+using System.IO;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+#endif
 using Chassis.Compat;
 using HarmonyLib;
 
@@ -113,16 +118,8 @@ namespace Chassis.Seating
             {
                 var pre = new HarmonyMethod(typeof(HandItems).GetMethod(nameof(UpdatePrefix), BindingFlags.NonPublic | BindingFlags.Static));
                 var post = new HarmonyMethod(typeof(HandItems).GetMethod(nameof(UpdatePostfix), BindingFlags.NonPublic | BindingFlags.Static));
-                Type[] types;
-                try { types = typeof(GameEquippable).Assembly.GetTypes(); }
-                catch (ReflectionTypeLoadException e)
+                foreach (var t in EquippableTypes())
                 {
-                    Core.Log.Warning("[Items] " + e.LoaderExceptions.Length + " type(s) of the game assembly did not load; their items are not checked.");
-                    types = e.Types;
-                }
-                foreach (var t in types)
-                {
-                    if (t == null || !t.IsSubclassOf(typeof(GameEquippable))) continue;
                     var m = t.GetMethod("Update", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null);
                     if (m == null) continue;
                     try { h.Patch(m, prefix: pre, postfix: post); _patchedUpdates++; }
@@ -135,6 +132,65 @@ namespace Chassis.Seating
             }
             catch (Exception e) { Core.Log.Error("[Items] patching the item input failed - weapons fire in every view while seated: " + e); }
         }
+
+#if IL2CPP
+        /// <summary>
+        /// The game's equippable subclasses. <c>Assembly.GetTypes</c> on the interop assembly can end the process with an
+        /// access violation in coreclr, which no catch stops, so the subclasses are found in the metadata of the assembly
+        /// file and only those types are loaded.
+        /// </summary>
+        private static List<Type> EquippableTypes()
+        {
+            var game = typeof(GameEquippable).Assembly;
+            var found = new List<Type>();
+            using (var file = File.OpenRead(game.Location))
+            using (var pe = new PEReader(file))
+            {
+                var md = pe.GetMetadataReader();
+                foreach (var handle in md.TypeDefinitions)
+                {
+                    if (!DerivesFrom(md, handle, typeof(GameEquippable).FullName)) continue;
+                    string name = MetadataName(md, handle);
+                    var type = game.GetType(name, false);
+                    if (type == null) Core.Log.Warning("[Items] " + name + " did not load, that item ignores the seat rules.");
+                    else found.Add(type);
+                }
+            }
+            return found;
+        }
+
+        /// <summary>Walks the base classes inside the same assembly, which is where the game declares its equippables.</summary>
+        private static bool DerivesFrom(MetadataReader md, TypeDefinitionHandle type, string root)
+        {
+            var parent = md.GetTypeDefinition(type).BaseType;
+            while (!parent.IsNil && parent.Kind == HandleKind.TypeDefinition)
+            {
+                var handle = (TypeDefinitionHandle)parent;
+                if (MetadataName(md, handle) == root) return true;
+                parent = md.GetTypeDefinition(handle).BaseType;
+            }
+            return false;
+        }
+
+        /// <summary>The name as <c>Assembly.GetType</c> takes it: namespace and name, nested types joined with a plus.</summary>
+        private static string MetadataName(MetadataReader md, TypeDefinitionHandle handle)
+        {
+            var type = md.GetTypeDefinition(handle);
+            string name = md.GetString(type.Name);
+            var outer = type.GetDeclaringType();
+            if (!outer.IsNil) return MetadataName(md, outer) + "+" + name;
+            string ns = md.GetString(type.Namespace);
+            return ns.Length == 0 ? name : ns + "." + name;
+        }
+#else
+        private static List<Type> EquippableTypes()
+        {
+            var found = new List<Type>();
+            foreach (var type in typeof(GameEquippable).Assembly.GetTypes())
+                if (type.IsSubclassOf(typeof(GameEquippable))) found.Add(type);
+            return found;
+        }
+#endif
 
         /// <summary>Weapons are blocked in the chase view; every item is blocked while a cockpit control is hovered.</summary>
         private static bool Blocks(GameEquippable eq, out bool weapon)
