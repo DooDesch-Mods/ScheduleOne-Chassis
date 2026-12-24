@@ -28,6 +28,7 @@ namespace Chassis.Tune
             internal GameVehicleSound Sound;
             /// <summary>What the parts ask for now: the body's height over the wheels, and over the ground.</summary>
             internal float Ride, Lift;
+            internal Vector3 Balance;
         }
 
         /// <summary>One wheel as the car came with it, and what is changed on it.</summary>
@@ -104,6 +105,7 @@ namespace Chassis.Tune
             float before = st.Lift;
             st.Ride = ride;
             st.Lift = lift;
+            Balance(lv, st);
             for (int i = 0; i < st.Wheels.Count; i++) Place(lv, st, i, s);
             Exits(lv, st);
             if (Mathf.Abs(lift - before) > 0.001f) Stand(lv, st);
@@ -113,8 +115,41 @@ namespace Chassis.Tune
 
             c.HandlingKey = key;
             c.Stats = s;
-            Core.Log.Msg("[Tuning] " + Registry.Name(lv) + " drives " + key + ": torque " + Tune.Apply.F(Peak(curve)) + " peak, brake x" + Tune.Apply.F(lv.BrakeForceMultiplier) + ", steer " + Tune.Apply.F(lv.maxSteeringAngle) + " deg, mass " + Tune.Apply.F(lv.Rb != null ? lv.Rb.mass : 0f) + " kg, ride " + Tune.Apply.F(ride) + " m, stands " + Tune.Apply.F(lift) + " m higher.");
+            Core.Log.Msg("[Tuning] " + Registry.Name(lv) + " drives " + key + ": torque " + Tune.Apply.F(Peak(curve)) + " peak, brake x" + Tune.Apply.F(lv.BrakeForceMultiplier) + ", steer " + Tune.Apply.F(lv.maxSteeringAngle) + " deg, mass " + Tune.Apply.F(lv.Rb != null ? lv.Rb.mass : 0f) + " kg, ride " + Tune.Apply.F(ride) + " m, stands " + Tune.Apply.F(lift) + " m higher, balance " + Tune.Apply.F(lv.Rb != null ? lv.Rb.centerOfMass.y : 0f) + " m (stock " + Tune.Apply.F(st.Balance.y) + ").");
         }
+
+        /// <summary>
+        /// Wheels and axles this tall are heavy and stay low, so the centre of mass takes only a part of the lift above
+        /// <see cref="TallFrom"/> metres. With the whole lift a car on monster truck wheels lands on its roof in a tight
+        /// turn at 30 km/h.
+        /// </summary>
+        private const float TallFrom = 0.4f;
+#if DEBUG
+        /// <summary>The console tries other values: <c>chassis tune balance</c>.</summary>
+        internal static float LowWeight = 0.5f;
+#else
+        private const float LowWeight = 0.5f;
+#endif
+
+        internal static void Balance(LandVehicle lv, Stock st)
+        {
+            if (lv.Rb != null) lv.Rb.centerOfMass = st.Balance + Vector3.down * (Mathf.Max(0f, st.Lift - TallFrom) * LowWeight);
+        }
+
+#if DEBUG
+        /// <summary>Tries springs and dampers on one car, as shares of its stock ones, until its parts change.</summary>
+        internal static void Springs(Stock st, float springs, float dampers)
+        {
+            for (int i = 0; i < st.Wheels.Count; i++)
+            {
+                if (st.Wheels[i] == null) continue;
+                var s = st.Springs[i];
+                s.spring *= springs;
+                s.damper *= dampers;
+                st.Wheels[i].suspensionSpring = s;
+            }
+        }
+#endif
 
         /// <summary>The lowest a body may sit over its wheels, in metres on a car: below it the tyres stand in the bonnet.</summary>
         private const float Lowest = -0.14f;
@@ -274,6 +309,7 @@ namespace Chassis.Tune
             st.Downforce = lv.downforce;
             st.Steer = lv.maxSteeringAngle;
             st.Mass = lv.Rb != null ? lv.Rb.mass : 0f;
+            if (lv.Rb != null) st.Balance = lv.Rb.centerOfMass;
             var wheels = lv.AllWheels();
             for (int i = 0; i < wheels.Count; i++)
             {

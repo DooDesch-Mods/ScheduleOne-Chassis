@@ -27,6 +27,7 @@ namespace Chassis.Debugging
             Say("tune preview <key> <value>   - show a key on this machine only (empty value: removed)");
             Say("tune endpreview [key]        - end one preview, or all");
             Say("tune stats                   - stock and current driving values");
+            Say("tune balance <0..1> [spring damper] - how much of a tall car's lift its centre of mass leaves out; springs and dampers as shares of stock");
             Say("tune demo                    - register demo parts (wing, bumper, exhaust, rims) fitted to this car's code");
             Say("tune marco open|<colour>|close - Marco's repaint menu for the car; a colour is picked and bought through the menu's own buttons");
             Say("tune shine [hexmask]         - chrome probe layers nearby, or render the probes with this layer mask");
@@ -104,6 +105,15 @@ namespace Chassis.Debugging
                     break;
                 case "stats":
                     foreach (string line in Handling.Describe(lv).Split('\n')) Say(line);
+                    break;
+                case "balance":
+                    var held = Tune.Apply.Find(lv)?.Stock;
+                    if (held == null) { Say("tune balance: no part changed this car's driving"); break; }
+                    if (a1.Length > 0) Handling.LowWeight = float.Parse(a1, System.Globalization.CultureInfo.InvariantCulture);
+                    Handling.Balance(lv, held);
+                    var share = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (share.Length == 2) Handling.Springs(held, float.Parse(share[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(share[1], System.Globalization.CultureInfo.InvariantCulture));
+                    Say("tune balance: share " + Tune.Apply.F(Handling.LowWeight) + ", centre of mass y " + Tune.Apply.F(lv.Rb != null ? lv.Rb.centerOfMass.y : 0f) + ", stock " + Tune.Apply.F(held.Balance.y));
                     break;
                 case "demo":
                     Say("tune demo: " + Demo(lv));
