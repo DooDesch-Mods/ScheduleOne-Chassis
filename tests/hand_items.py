@@ -57,6 +57,19 @@ def main():
         r.say("chassis items notice", "items notice", settle_ms=200)
         r.say("chassis items press " + what, "items press", settle_ms=settle_ms)
 
+    # The shot at an NPC below is a crime, and a pursuit left over from an earlier script ends with the player dead,
+    # which shuts the hotbar: police ignore the player for this run and any wanted level and damage are cleared first.
+    def calm_down():
+        for cmd in ("setpoliceignoreplayers true", "clearwanted", "sethealth 100"):
+            g.run(cmd, settle_ms=500, max_wait_ms=6000)
+
+    calm_down()
+    st = status()
+    if not r.check("player alive and not wanted", field(st, "playerHp") not in ("", "-", "0")
+                   and field(st, "pursuit").startswith("None"), st):
+        r.note("a dead player cannot be tested with: load the save again, then rerun")
+        return r.summary()
+
     start = r.mark()
     g.world("teleport", {"x": SPOT[0], "y": SPOT[1], "z": SPOT[2], "yaw": YAW}, timeout_ms=8000)
     g.world("set_time", {"time": 1200}, timeout_ms=8000)
@@ -226,6 +239,8 @@ def main():
 
     gone = r.say("chassis car remove", "car remove", settle_ms=3500)
     r.note("removed: " + (gone[-1] if gone else "no answer"))
+    # The shot's crime stays with the save otherwise and follows the next script.
+    calm_down()
     return r.summary()
 
 
