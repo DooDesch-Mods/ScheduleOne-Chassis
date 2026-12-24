@@ -106,7 +106,8 @@ namespace Chassis.Tune
         /// </summary>
         internal static void Neon(Tune.Apply.Car c, string value)
         {
-            string key = value ?? "";
+            // The row hangs under the body and lights the ground, so a new ride height or wheel size builds it again.
+            string key = value == null ? "" : value + "|" + Tune.Apply.F(Handling.LiftOf(c.V));
             if (key == c.NeonKey) return;
             c.NeonKey = key;
             if (c.Neon != null) { c.Neon.transform.SetParent(null, false); UnityEngine.Object.Destroy(c.Neon); c.Neon = null; }
@@ -328,7 +329,7 @@ namespace Chassis.Tune
         {
             float low = float.MaxValue;
             foreach (var w in v.wheels) if (w != null) low = Mathf.Min(low, v.transform.InverseTransformPoint(w.transform.position).y);
-            return low == float.MaxValue ? 0f : low - radius;
+            return low == float.MaxValue ? 0f : low - radius - Handling.RideOf(v) / Mathf.Max(0.01f, v.transform.lossyScale.y);
         }
 
         /// <summary>

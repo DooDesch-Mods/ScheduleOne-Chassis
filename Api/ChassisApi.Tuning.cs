@@ -156,6 +156,19 @@ namespace Chassis.Api
             return c?.Stats ?? new TuningStats();
         }
 
+        /// <summary>
+        /// Metres the car's body stands higher than stock on level ground, from its ride height and the growth of its
+        /// wheels (negative: lower).
+        /// </summary>
+        public static float RideLift(LandVehicle vehicle) => Handling.LiftOf(vehicle);
+
+        /// <summary>
+        /// Pushes one wheel out of the body by some metres, on this machine only: hydraulics. On the machine that
+        /// simulates the car the body rises over that wheel; everywhere else only the wheel moves. It is not saved or
+        /// sent; 0 takes it back. <paramref name="wheel"/> is the index in <c>LandVehicle.wheels</c>.
+        /// </summary>
+        public static void SetWheelDrop(LandVehicle vehicle, int wheel, float metres) => Handling.SetDrop(vehicle, wheel, metres);
+
         /// <summary>Puts the whole car back to stock.</summary>
         public static bool ClearTuning(LandVehicle vehicle) => State.Request(vehicle, State.ClearAll, "", "ClearTuning");
 

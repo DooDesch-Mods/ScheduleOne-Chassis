@@ -186,8 +186,11 @@ namespace Chassis.Debugging
                 m.Disc(0f, 0f, 0.03f, 0.12f, 10, true);
             }, "rim_demo", Quaternion.Euler(0f, 90f, 0f));
 
-            foreach (var part in new[] { wing, bumper, exhaust, rim }) ChassisApi.RegisterTuningPart(part);
-            return "registered demo_wing (spoiler), demo_bumper (bumper_front, paint2, cuts the stock bumper), demo_exhaust, demo_rim (wheels) for '" + code + "', deck at y " + Tune.Apply.F(deck) + "; install with 'chassis tune part <id>'";
+            var big = Part("demo_big", "demo_height", "Demo Big Wheels", new TuningStats { WheelScale = 1.6f, WheelWidth = 1.3f, Track = 0.08f, RideHeight = 0.2f });
+            var flat = Part("demo_flat", "demo_height", "Demo Lowered", new TuningStats { RideHeight = -0.1f });
+
+            foreach (var part in new[] { wing, bumper, exhaust, rim, big, flat }) ChassisApi.RegisterTuningPart(part);
+            return "registered demo_wing (spoiler), demo_bumper (bumper_front, paint2, cuts the stock bumper), demo_exhaust, demo_rim (wheels), demo_big and demo_flat (demo_height) for '" + code + "', deck at y " + Tune.Apply.F(deck) + "; install with 'chassis tune part <id>'";
         }
 
         private static TuningPart Part(string id, string slot, string label, TuningStats stats)
