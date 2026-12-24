@@ -165,7 +165,7 @@ namespace Chassis.Api
         /// <summary>
         /// Pushes one wheel out of the body by some metres, on this machine only: hydraulics. On the machine that
         /// simulates the car the body rises over that wheel; everywhere else only the wheel moves. It is not saved or
-        /// sent; 0 takes it back. <paramref name="wheel"/> is the index in <c>LandVehicle.wheels</c>.
+        /// sent; 0 takes it back. <paramref name="wheel"/> is the index in <c>LandVehicle.wheels</c> (<c>Wheels</c> on game 0.4.8).
         /// </summary>
         public static void SetWheelDrop(LandVehicle vehicle, int wheel, float metres) => Handling.SetDrop(vehicle, wheel, metres);
 

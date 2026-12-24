@@ -1,5 +1,6 @@
 #if DEBUG
 using System.Globalization;
+using Chassis.Compat;
 using UnityEngine;
 using Chassis.Vehicles;
 
@@ -95,7 +96,7 @@ namespace Chassis.Debugging
         private static string State()
         {
             var lp = Player.Local;
-            string pursuit = lp != null && lp.CrimeData != null ? lp.CrimeData.CurrentPursuitLevel.ToString() : "-";
+            string pursuit = lp != null && lp.CrimeData != null ? GameMembers.PursuitName(lp.CrimeData) : "-";
             bool screen = Singleton<GameBodySearchScreen>.InstanceExists && Singleton<GameBodySearchScreen>.Instance.IsOpen;
             int searching = 0;
             foreach (var o in UnityEngine.Object.FindObjectsOfType<GamePoliceOfficer>())

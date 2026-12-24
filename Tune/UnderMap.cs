@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Chassis.Compat;
 using Chassis.Interior;
 using Chassis.Vehicles;
 
@@ -42,7 +43,7 @@ namespace Chassis.Tune
             float top = body.center.y;
             Transform root = v.transform;
             var wheels = new List<Transform>();
-            if (v.wheels != null) foreach (var w in v.wheels) if (w != null) wheels.Add(w.transform);
+            foreach (var w in v.AllWheels()) if (w != null) wheels.Add(w.transform);
             var lod0 = BaseInterior.Lod0(v.GetComponentInChildren<LODGroup>(true));
             var failed = new List<string>();
             int meshes = 0, tris = 0;

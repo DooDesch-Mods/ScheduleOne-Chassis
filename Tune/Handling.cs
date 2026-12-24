@@ -34,7 +34,7 @@ namespace Chassis.Tune
         internal sealed class WheelSpot
         {
             internal Wheel W;
-            /// <summary>Its index in <c>LandVehicle.wheels</c>.</summary>
+            /// <summary>Its index in the vehicle's wheel list (see <see cref="Compat.GameMembers.AllWheels"/>).</summary>
             internal int Index;
             /// <summary>+1 on the car's right side, -1 on its left.</summary>
             internal float Side;
@@ -274,23 +274,23 @@ namespace Chassis.Tune
             st.Downforce = lv.downforce;
             st.Steer = lv.maxSteeringAngle;
             st.Mass = lv.Rb != null ? lv.Rb.mass : 0f;
-            if (lv.wheels != null)
-                for (int i = 0; i < lv.wheels.Count; i++)
+            var wheels = lv.AllWheels();
+            for (int i = 0; i < wheels.Count; i++)
+            {
+                var w = wheels[i];
+                var wc = w != null ? w.wheelCollider : null;
+                if (wc == null) continue;
+                st.Spots.Add(new WheelSpot
                 {
-                    var w = lv.wheels[i];
-                    var wc = w != null ? w.wheelCollider : null;
-                    if (wc == null) continue;
-                    st.Spots.Add(new WheelSpot
-                    {
-                        W = w, Index = i, Radius = wc.radius, Side = lv.transform.InverseTransformPoint(w.transform.position).x < 0f ? -1f : 1f,
-                        ModelScale = w.wheelModel != null ? w.wheelModel.localScale : Vector3.one,
-                        ModelPos = w.wheelModel != null ? w.wheelModel.localPosition : Vector3.zero,
-                        SmokePos = w.DriftParticles != null ? w.DriftParticles.transform.localPosition : Vector3.zero,
-                    });
-                    st.Wheels.Add(wc);
-                    st.Springs.Add(wc.suspensionSpring);
-                    st.Centers.Add(wc.center);
-                }
+                    W = w, Index = i, Radius = wc.radius, Side = lv.transform.InverseTransformPoint(w.transform.position).x < 0f ? -1f : 1f,
+                    ModelScale = w.wheelModel != null ? w.wheelModel.localScale : Vector3.one,
+                    ModelPos = w.wheelModel != null ? w.wheelModel.localPosition : Vector3.zero,
+                    SmokePos = w.DriftParticles != null ? w.DriftParticles.transform.localPosition : Vector3.zero,
+                });
+                st.Wheels.Add(wc);
+                st.Springs.Add(wc.suspensionSpring);
+                st.Centers.Add(wc.center);
+            }
             if (lv.exitPoints != null) foreach (var e in lv.exitPoints) if (e != null) st.Exits.Add(new KeyValuePair<Transform, Vector3>(e, e.localPosition));
             st.Sound = lv.GetComponentInChildren<GameVehicleSound>(true);
             if (st.Sound != null) st.Pitch = st.Sound.EnginePitchMultiplier;
@@ -326,7 +326,8 @@ namespace Chassis.Tune
             var st = c?.Stock;
             string now = "torque " + Tune.Apply.F(Peak(lv.motorTorque)) + " peak (last key at " + Tune.Apply.F(LastTime(lv.motorTorque)) + "), brake x" + Tune.Apply.F(lv.BrakeForceMultiplier) + ", handbrake " + Tune.Apply.F(lv.handBrakeForce)
                 + ", downforce " + Tune.Apply.F(lv.downforce) + ", steer " + Tune.Apply.F(lv.maxSteeringAngle) + ", mass " + Tune.Apply.F(lv.Rb != null ? lv.Rb.mass : 0f) + ", grip x" + Tune.Apply.F(GripOf(lv));
-            var w = lv.wheels != null && lv.wheels.Count > 0 && lv.wheels[0] != null ? lv.wheels[0].wheelCollider : null;
+            var wheels = lv.AllWheels();
+            var w = wheels.Count > 0 && wheels[0] != null ? wheels[0].wheelCollider : null;
             if (w != null) now += ", spring " + Tune.Apply.F(w.suspensionSpring.spring) + ", damper " + Tune.Apply.F(w.suspensionSpring.damper) + ", wheel centre y " + Tune.Apply.F(w.center.y);
             var snd = lv.GetComponentInChildren<GameVehicleSound>(true);
             if (snd != null) now += ", pitch x" + Tune.Apply.F(snd.EnginePitchMultiplier);
@@ -373,7 +374,7 @@ namespace Chassis.Tune
                 if (s == null || c.HandlingKey == "stock") return;
                 float cap = CapOf(__instance, s);
                 if (-__instance.Speed_Kmh < cap) return;
-                foreach (var wc in __instance.driveWheels) if (wc != null) wc.motorTorque = 0f;
+                foreach (var wc in __instance.DriveWheelColliders()) wc.motorTorque = 0f;
                 int id = __instance.GetInstanceID();
                 if (_loggedFor != id)
                 {

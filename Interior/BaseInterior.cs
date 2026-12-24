@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Chassis.Api;
+using Chassis.Compat;
 using Chassis.Vehicles;
 
 namespace Chassis.Interior
@@ -1053,7 +1054,7 @@ namespace Chassis.Interior
             try
             {
                 var wheels = new List<Transform>();
-                if (lv.wheels != null) foreach (var w in lv.wheels) if (w != null) wheels.Add(w.transform);
+                foreach (var w in lv.AllWheels()) if (w != null) wheels.Add(w.transform);
                 foreach (var r in lv.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     if (r == null || r.gameObject.name.StartsWith("Chassis_") || InKit(r.transform)) continue;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Chassis.Compat;
 using Chassis.Vehicles;
 
 namespace Chassis.Interior
@@ -35,7 +36,7 @@ namespace Chassis.Interior
         {
             Transform root = lv.transform;
             var wheels = new List<Transform>();
-            if (lv.wheels != null) foreach (var w in lv.wheels) if (w != null) wheels.Add(w.transform);
+            foreach (var w in lv.AllWheels()) if (w != null) wheels.Add(w.transform);
             var tris = new List<Vector3>();
             var failed = new List<string>();
             int meshes = 0;
