@@ -2,6 +2,7 @@
 using System;
 using System.Globalization;
 using Chassis.Api;
+using Chassis.Compat;
 using Chassis.Vehicles;
 
 namespace Chassis.Debugging
@@ -166,8 +167,7 @@ namespace Chassis.Debugging
                         break;
                     }
                 case "wheels":
-                    if (lv.wheels == null) { Say("car wheels: " + Registry.Name(lv) + " has no wheel list"); break; }
-                    foreach (var w in lv.wheels)
+                    foreach (var w in lv.AllWheels())
                     {
                         if (w == null) continue;
                         var ps = w.DriftParticles;
@@ -236,7 +236,7 @@ namespace Chassis.Debugging
             float until = Time.time + seconds;
             float aMin = float.MaxValue, aMax = float.MinValue, xMin = float.MaxValue, xMax = float.MinValue, sMax = 0f;
             var steered = new System.Collections.Generic.List<Wheel>();
-            if (lv.wheels != null) foreach (var w in lv.wheels) if (w != null && w.IsSteerWheel && w.wheelModel != null) steered.Add(w);
+            foreach (var w in lv.AllWheels()) if (w != null && w.IsSteerWheel && w.wheelModel != null) steered.Add(w);
             var yMin = new float[steered.Count]; var yMax = new float[steered.Count]; var last = new float[steered.Count];
             var lastDelta = new float[steered.Count]; var flips = new int[steered.Count];
             for (int i = 0; i < steered.Count; i++) { yMin[i] = float.MaxValue; yMax[i] = float.MinValue; last[i] = float.NaN; }
@@ -315,9 +315,8 @@ namespace Chassis.Debugging
                 Vector3 v = Quaternion.Euler(0f, angle, 0f) * lv.transform.forward * metresPerSecond;
                 rb.velocity = new Vector3(v.x, rb.velocity.y, v.z);
                 frames++;
-                if (lv.wheels != null)
-                    foreach (var w in lv.wheels)
-                        if (w != null && w.DriftParticles != null && w.DriftParticles.isPlaying) { smokeFrames++; break; }
+                foreach (var w in lv.AllWheels())
+                    if (w != null && w.DriftParticles != null && w.DriftParticles.isPlaying) { smokeFrames++; break; }
                 yield return null;
             }
             if (lv == null) { Core.Log.Warning("[Console] car slide ended: the vehicle is gone."); yield break; }

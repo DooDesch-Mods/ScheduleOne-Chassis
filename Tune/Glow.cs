@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Chassis.Compat;
 using Chassis.Vehicles;
 
 namespace Chassis.Tune
@@ -80,9 +81,8 @@ namespace Chassis.Tune
         private static bool Wheels(LandVehicle v, out float left, out float right, out float front, out float rear, out float radius)
         {
             left = float.MinValue; right = float.MaxValue; front = float.MinValue; rear = float.MaxValue; radius = 0f;
-            if (v.wheels == null) return false;
             float scale = Mathf.Max(0.01f, v.transform.lossyScale.y);
-            foreach (var w in v.wheels)
+            foreach (var w in v.AllWheels())
             {
                 if (w == null) continue;
                 var p = v.transform.InverseTransformPoint(w.transform.position);
@@ -328,7 +328,7 @@ namespace Chassis.Tune
         private static float LowestWheel(LandVehicle v, float radius)
         {
             float low = float.MaxValue;
-            foreach (var w in v.wheels) if (w != null) low = Mathf.Min(low, v.transform.InverseTransformPoint(w.transform.position).y);
+            foreach (var w in v.AllWheels()) if (w != null) low = Mathf.Min(low, v.transform.InverseTransformPoint(w.transform.position).y);
             return low == float.MaxValue ? 0f : low - radius - Handling.RideOf(v) / Mathf.Max(0.01f, v.transform.lossyScale.y);
         }
 
@@ -351,7 +351,7 @@ namespace Chassis.Tune
             Core.Log.Warning("[Tuning] " + Registry.Name(v) + " has no painted body mesh to measure - measuring every mesh of the car.");
 
             var wheels = new List<Transform>();
-            if (v.wheels != null) foreach (var w in v.wheels) if (w != null) wheels.Add(w.transform);
+            foreach (var w in v.AllWheels()) if (w != null) wheels.Add(w.transform);
             foreach (var r in v.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r == null || !r.enabled) continue;
@@ -388,8 +388,8 @@ namespace Chassis.Tune
             string key = value ?? "";
             if (key == c.SmokeKey) return;
             c.SmokeKey = key;
-            if (c.Smoke.Count == 0 && c.V.wheels != null)
-                foreach (var w in c.V.wheels)
+            if (c.Smoke.Count == 0)
+                foreach (var w in c.V.AllWheels())
                 {
                     var ps = w != null ? w.DriftParticles : null;
                     if (ps == null) continue;

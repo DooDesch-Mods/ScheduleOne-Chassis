@@ -1,4 +1,5 @@
 using Chassis.Api;
+using Chassis.Compat;
 using HarmonyLib;
 
 namespace Chassis.Seating
@@ -33,7 +34,7 @@ namespace Chassis.Seating
                 var rb = lv.GetComponent<Rigidbody>();
                 var e = lv.transform.eulerAngles;
                 string wheels = "";
-                foreach (var wc in lv.driveWheels) wheels += " rpm " + wc.rpm.ToString("F0") + " motor " + wc.motorTorque.ToString("F0") + " brake " + wc.brakeTorque.ToString("F0") + (wc.isGrounded ? "" : " AIR");
+                foreach (var wc in lv.DriveWheelColliders()) wheels += " rpm " + wc.rpm.ToString("F0") + " motor " + wc.motorTorque.ToString("F0") + " brake " + wc.brakeTorque.ToString("F0") + (wc.isGrounded ? "" : " AIR");
                 Core.Log.Msg("[Drive] t " + (Time.time % 1000f).ToString("F2") + " speed " + lv.Speed_Kmh.ToString("F1") + " km/h vel " + rb.velocity.magnitude.ToString("F2")
                     + " pitch " + Mathf.DeltaAngle(0f, e.x).ToString("F0") + " roll " + Mathf.DeltaAngle(0f, e.z).ToString("F0") + " throttle " + lv.currentThrottle.ToString("F2") + " steer " + lv.CurrentSteerAngle.ToString("F1") + wheels);
             }
