@@ -9,6 +9,9 @@ project adheres to Semantic Versioning.
 ### Added
 - Mods can change the size of a car's wheels. Marco's Bodyshop 1.5.0 builds Donks and Monster Trucks with it.
 
+### Fixed
+- Tuning, wheels, underglow and cabins work again on game version 0.4.8.
+
 ### For mod authors
 - `TuningStats.WheelScale`, `WheelWidth` and `Track` make the wheels of a tuning part bigger, wider and further apart.
 - `TuningPart.Wheel` gives a part its own wheel model. It gets the size as a `WheelShape` and takes rims, rim colour
