@@ -145,7 +145,7 @@ namespace Chassis.Tune
         private static IEnumerable<MeshFilter> BodyMeshes(LandVehicle v)
         {
             var wheels = new List<Transform>();
-            if (v.wheels != null) foreach (var w in v.wheels) if (w != null) wheels.Add(w.transform);
+            foreach (var w in v.AllWheels()) if (w != null) wheels.Add(w.transform);
             foreach (var r in v.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r == null || !r.enabled || Added(r.transform, v.transform)) continue;
@@ -241,12 +241,13 @@ namespace Chassis.Tune
             c.WheelsKey = key;
             RestoreWheels(c);
             if (rim == null && rims.Length == 0 && whole == null) return;
-            if (c.V.wheels == null || c.V.wheels.Count == 0) { Core.Log.Warning("[Tuning] " + Registry.Name(c.V) + " has no wheels - rims ignored."); return; }
+            var all = c.V.AllWheels();
+            if (all.Count == 0) { Core.Log.Warning("[Tuning] " + Registry.Name(c.V) + " has no wheels - rims ignored."); return; }
 
             bool hasColour = Values.Paint(rims, out Color colour, out string finish);
             Values.Finish(hasColour ? finish : TuningFinish.Classic, out float metallic, out float smooth);
             int done = 0;
-            foreach (var w in c.V.wheels)
+            foreach (var w in all)
             {
                 if (w == null || w.wheelModel == null) continue;
                 var group = w.wheelModel.GetComponentInChildren<LODGroup>(true);

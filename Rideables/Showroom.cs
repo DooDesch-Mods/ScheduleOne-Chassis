@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Chassis.Compat;
 using Chassis.Net;
 using Chassis.Vehicles;
 using DooDesch.Compat;
@@ -330,7 +331,7 @@ namespace Chassis.Rideables
                     if (rb != null) rb.interpolation = RigidbodyInterpolation.None;
                     if (_held.Add(__instance.GetInstanceID()))
                     {
-                        foreach (var w in __instance.wheels) if (w != null) w.SetPhysicsEnabled(false);
+                        foreach (var w in __instance.AllWheels()) if (w != null) w.SetPhysicsEnabled(false);
                         Core.Log.Msg("[Showroom] " + Registry.Name(__instance) + " held in place (kinematic, wheels off).");
                     }
                     __instance.IsPhysicallySimulated = false;

@@ -184,7 +184,7 @@ namespace Chassis.Debugging
                 + " heldSolids=" + (HandItems.SolidColliders(eq != null ? eq.gameObject : null) + HandItems.SolidColliders(avItem != null ? avItem.gameObject : null)
                     + (GameViewmodelAvatar.InstanceExists && GameViewmodelAvatar.Instance.gameObject.activeInHierarchy ? HandItems.SolidColliders(GameViewmodelAvatar.Instance.gameObject) : 0))
                 + " hotbar=" + (inv != null ? Hotbar(inv).Replace(' ', ',') : "-")
-                + " pursuit=" + (lp != null && lp.CrimeData != null ? lp.CrimeData.CurrentPursuitLevel.ToString() + "/" + lp.CrimeData.Crimes.Count : "-")
+                + " pursuit=" + (lp != null && lp.CrimeData != null ? GameMembers.PursuitName(lp.CrimeData) + "/" + lp.CrimeData.Crimes.Count : "-")
                 + " playerHp=" + (lp != null && lp.Health != null ? lp.Health.CurrentHealth.ToString("F0", CultureInfo.InvariantCulture) : "-")
                 + " input=" + Input()
                 + " eqUpdates " + HandItems.UpdateCalls + " last " + HandItems.LastUpdated
@@ -595,7 +595,7 @@ namespace Chassis.Debugging
                 {
                     if (Player.Local == null || __instance != Player.Local.CrimeData) return;
                     Core.Log.Msg("[Items] crime recorded on the local player: " + (__0 != null ? __0.CrimeName : "null")
-                        + " (seated=" + HandItems.LocalSeated + ", pursuit " + __instance.CurrentPursuitLevel + ").");
+                        + " (seated=" + HandItems.LocalSeated + ", pursuit " + GameMembers.PursuitName(__instance) + ").");
                 }
                 catch (Exception e) { Core.Log.Warning("[Items] crime log failed: " + e.Message); }
             }
