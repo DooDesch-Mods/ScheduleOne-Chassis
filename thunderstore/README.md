@@ -13,7 +13,7 @@
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/chassis.svg)](https://polyfill.doomods.com/mod/chassis)
 
-[![MLVScan Chassis.dll](https://mlvscan.com/attestations/att_XssSaMtdo2lJ10wr2vBdqT_e/badge.svg)](https://mlvscan.com/attestations/att_XssSaMtdo2lJ10wr2vBdqT_e)
+[![MLVScan Chassis.dll](https://mlvscan.com/attestations/att_sO1Vz04nLQ3da6BJR1Qykt3r/badge.svg)](https://mlvscan.com/attestations/att_sO1Vz04nLQ3da6BJR1Qykt3r)
 
 ![Chassis](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/header.jpg)
 
