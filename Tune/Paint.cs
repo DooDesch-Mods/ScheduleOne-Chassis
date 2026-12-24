@@ -353,10 +353,13 @@ namespace Chassis.Tune
     }
 
     /// <summary>
-    /// A repaint bought at Marco's (<c>SendOwnedColor</c>, called by the menu's buy button on the buyer's machine) clears
-    /// the custom paint, so the bought colour shows. The buyer asks like any tuning change: the host applies it, a client
-    /// sends it to the host. The game's own load path uses <c>SetOwnedColor</c> and keeps the custom paint. The hook sits
-    /// on <c>SendOwnedColor</c> because IL2CPP compiles its small <c>RpcLogic</c> body into the caller.
+    /// A repaint (Marco's buy button, or a mod calling <c>SendOwnedColor</c>) clears the custom paint, so the new colour
+    /// shows. The buyer asks like any tuning change: the host applies it, a client sends it to the host. The game's own
+    /// load path uses <c>SetOwnedColor</c> and keeps the custom paint.
+    /// <para>One hook, on the method every repaint calls in the running game build. IL2CPP copies one of two methods into
+    /// its callers: on 0.4.7 the RPC writer sits inside <c>SendOwnedColor</c>; on 0.4.8 <c>SendOwnedColor</c> sits inside
+    /// the buy button, which calls the writer itself. The interop assembly counts a method's native callers, so a writer
+    /// with callers is the one to hook. Mono keeps <c>SendOwnedColor</c>.</para>
     /// </summary>
     internal static class RepaintPatch
     {
@@ -364,13 +367,31 @@ namespace Chassis.Tune
         {
             try
             {
-                MethodInfo target = typeof(LandVehicle).GetMethod("SendOwnedColor", BindingFlags.Public | BindingFlags.Instance);
+                var methods = typeof(LandVehicle).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                MethodInfo target = methods.FirstOrDefault(m => m.Name == "SendOwnedColor");
+#if IL2CPP
+                MethodInfo writer = methods.FirstOrDefault(m => m.Name.StartsWith("RpcWriter___Server_SendOwnedColor", StringComparison.Ordinal));
+                int callers = writer == null ? -1 : NativeCallers(writer);
+                if (callers > 0) target = writer;
+                else if (callers < 0) Core.Log.Warning("[Tuning] the repaint RPC writer or its caller count is missing - hooking SendOwnedColor, which Marco's buy button may skip.");
+#endif
                 if (target == null) { Core.Log.Error("[Tuning] LandVehicle.SendOwnedColor not found - a repaint at Marco's keeps the custom paint on top."); return; }
                 h.Patch(target, postfix: new HarmonyMethod(typeof(RepaintPatch).GetMethod(nameof(Postfix), BindingFlags.NonPublic | BindingFlags.Static)));
                 Core.Log.Msg("[Tuning] repaint hook on " + target.Name + ".");
             }
             catch (Exception e) { Core.Log.Error("[Tuning] patching the repaint failed - a repaint at Marco's keeps the custom paint on top: " + e.Message); }
         }
+
+#if IL2CPP
+        /// <summary>The native callers the interop generator counted for a method; -1 without a count.</summary>
+        private static int NativeCallers(MethodInfo method)
+        {
+            foreach (var a in method.GetCustomAttributesData())
+                if (a.AttributeType.Name == "CallerCountAttribute" && a.ConstructorArguments.Count == 1)
+                    return (int)a.ConstructorArguments[0].Value;
+            return -1;
+        }
+#endif
 
         private static void Postfix(LandVehicle __instance)
         {
