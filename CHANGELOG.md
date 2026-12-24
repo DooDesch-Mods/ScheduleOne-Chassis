@@ -4,6 +4,19 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.16.0] - 2026-12-24
+
+### Added
+- Mods can change the size of a car's wheels. Marco's Bodyshop 1.5.0 builds Donks and Monster Trucks with it.
+
+### For mod authors
+- `TuningStats.WheelScale`, `WheelWidth` and `Track` make the wheels of a tuning part bigger, wider and further apart.
+- `TuningPart.Wheel` gives a part its own wheel model. It gets the size as a `WheelShape` and takes rims, rim colour
+  and underglow.
+- `ChassisApi.RideLift` returns how much higher or lower the body stands than stock.
+- `ChassisApi.SetWheelDrop` moves a single wheel up or down, on this machine only.
+- The new wheel sizes have not been tested in co-op yet.
+
 ## [1.15.3] - 2026-12-22
 
 ### Fixed

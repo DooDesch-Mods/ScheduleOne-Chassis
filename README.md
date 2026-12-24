@@ -10,7 +10,7 @@
 > wheel that turns. Chassis adds a first person view, a horn, indicators, locks and owners, and a
 > base interior for the vanilla cars. Other mods build their vehicles on it.
 
-![Version](https://img.shields.io/badge/version-1.15.3-blue)
+![Version](https://img.shields.io/badge/version-1.16.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 ![Status](https://img.shields.io/badge/status-working-brightgreen)
@@ -210,6 +210,9 @@ player and saves it with the vehicle.
   gearing, brake, grip, steer, mass, spring, damper, downforce, ride height). `InstallPart` and
   `RemovePart` fit it to a vehicle. Built-in parts: engine, brakes and transmission stages 1-3,
   suspension 1-4, turbo and drift tyres.
+- **Wheels:** `WheelScale`, `WheelWidth` and `Track` in a part's `TuningStats` make the wheels bigger, wider
+  and further apart. `TuningPart.Wheel` brings a wheel model of its own. `RideLift` reads how much higher the body
+  stands than stock, and `SetWheelDrop` moves a single wheel on this machine, for example for hydraulics.
 - **Looks:** `SetPaint` (primary and secondary, with a finish), `SetRimColor`, `SetXenon`,
   `SetNeon`, `SetWindowTint`, `SetTyreSmoke` and `SetHorn`.
 - **Paint on your own model:** `SetPaintTargets` names the material slots that take the body paint,
