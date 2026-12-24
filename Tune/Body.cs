@@ -33,6 +33,9 @@ namespace Chassis.Tune
             internal readonly List<Renderer> Rims = new List<Renderer>();
             internal readonly List<KeyValuePair<Renderer, Material[]>> Recoloured = new List<KeyValuePair<Renderer, Material[]>>();
             internal GameObject Made;
+            /// <summary>The complete wheel of a part that changes the wheel size, and the stock renderers it stands in for.</summary>
+            internal GameObject Whole;
+            internal readonly List<Renderer> Covered = new List<Renderer>();
         }
 
         // ---- parts -------------------------------------------------------------------------------------------------
@@ -226,14 +229,18 @@ namespace Chassis.Tune
 
         internal static void ApplyWheels(Tune.Apply.Car c, Dictionary<string, string> s, int epoch)
         {
-            TuningPart rim = null;
-            foreach (var p in Tune.Apply.Parts(c, s)) if (p.Build != null && IsWheels(p)) rim = p;
+            TuningPart rim = null, whole = null;
+            foreach (var p in Tune.Apply.Parts(c, s))
+            {
+                if (p.Build != null && IsWheels(p)) rim = p;
+                if (p.Wheel != null) whole = p;
+            }
             string rims = Get(s, "rims");
-            string key = epoch + "|" + (rim != null ? rim.Id : "") + "|" + rims;
+            string key = epoch + "|" + (rim != null ? rim.Id : "") + "|" + rims + (whole != null ? "|" + whole.Id : "");
             if (key == c.WheelsKey) return;
             c.WheelsKey = key;
             RestoreWheels(c);
-            if (rim == null && rims.Length == 0) return;
+            if (rim == null && rims.Length == 0 && whole == null) return;
             if (c.V.wheels == null || c.V.wheels.Count == 0) { Core.Log.Warning("[Tuning] " + Registry.Name(c.V) + " has no wheels - rims ignored."); return; }
 
             bool hasColour = Values.Paint(rims, out Color colour, out string finish);
@@ -255,8 +262,34 @@ namespace Chassis.Tune
                 }
                 if (swap.Rims.Count == 0) { Core.Log.Warning("[Tuning] " + Registry.Name(c.V) + " " + w.name + ": no renderer named Rim in the wheel's first LOD - skipped."); continue; }
 
+                WheelShape shape = null;
+                if (whole != null)
+                {
+                    shape = ShapeOf(c.V, w, swap);
+                    try { swap.Whole = whole.Wheel(c.V, shape); }
+                    catch (Exception e) { Core.Log.Error("[Tuning] wheel of '" + whole.Id + "' failed to build for " + Registry.Name(c.V) + ": " + e); }
+                    if (swap.Whole == null) { Core.Log.Warning("[Tuning] '" + whole.Id + "' gave no wheel - the stock wheel stays, scaled."); shape = null; }
+                    else
+                    {
+                        Mount(c.V, w, shape, swap.Whole);
+                        if (rim != null) foreach (var t in swap.Whole.GetComponentsInChildren<Transform>(true)) if (t != null && t.name.StartsWith("Rim", StringComparison.OrdinalIgnoreCase)) t.gameObject.SetActive(false);
+                        if (hasColour) Recolour(c.V, swap.Whole, s);
+                        foreach (var r in swap.FirstLod) { r.forceRenderingOff = true; swap.Covered.Add(r); }
+                        var shown = new List<Renderer>(swap.FirstLod);
+                        foreach (var r in swap.Whole.GetComponentsInChildren<Renderer>(true)) shown.Add(r);
+                        if (rim == null)
+                        {
+                            SetFirstLod(group, shown);
+                            c.Wheels.Add(swap);
+                            done++;
+                            continue;
+                        }
+                    }
+                }
+
                 if (rim == null)
                 {
+                    if (!hasColour) continue;
                     // Only a colour: the stock rim gets it.
                     foreach (var r in swap.Rims)
                     {
@@ -280,13 +313,14 @@ namespace Chassis.Tune
                 catch (Exception e) { Core.Log.Error("[Tuning] rim '" + rim.Id + "' failed to build for " + Registry.Name(c.V) + ": " + e); }
                 if (made == null) { Core.Log.Warning("[Tuning] rim '" + rim.Id + "' gave no model - the stock rims stay."); RestoreWheels(c); return; }
                 made.name = PartPrefix + "rim";
-                Place(c.V, w, group.transform, swap.Rims, made);
+                Place(c.V, w, group.transform, swap.Rims, made, shape);
                 if (hasColour) Recolour(c.V, made, s);
                 foreach (var r in swap.Rims) r.forceRenderingOff = true;
                 swap.Made = made;
                 // The new rim fades out with the stock wheel's first LOD.
                 var list = new List<Renderer>(swap.FirstLod);
                 foreach (var r in made.GetComponentsInChildren<Renderer>(true)) list.Add(r);
+                if (swap.Whole != null) foreach (var r in swap.Whole.GetComponentsInChildren<Renderer>(true)) list.Add(r);
                 SetFirstLod(group, list);
                 c.Wheels.Add(swap);
                 done++;
@@ -298,7 +332,7 @@ namespace Chassis.Tune
         /// Puts a rim model (face along its +X) where the stock rim is: centred on it, its face turned outwards along the
         /// axle, scaled so its diameter matches. The axle is the stock rim's thinnest direction.
         /// </summary>
-        private static void Place(LandVehicle v, Wheel w, Transform at, List<Renderer> rims, GameObject made)
+        private static void Place(LandVehicle v, Wheel w, Transform at, List<Renderer> rims, GameObject made, WheelShape shape)
         {
             Bounds stock = LocalBounds(at, rims);
             Vector3 size = stock.size;
@@ -320,6 +354,40 @@ namespace Chassis.Tune
             float scale = partDiameter > 0.001f ? diameter / partDiameter : 1f;
             made.transform.localScale = Vector3.one * scale;
             made.transform.localPosition = stock.center - made.transform.localRotation * (own.center * scale);
+            if (shape == null) return;
+            // On a wheel with its own rim size the rim grows in the plane of the wheel only.
+            float now = diameter * 0.5f * at.TransformVector(Vector3.Cross(axle, Mathf.Abs(axle.y) > 0.5f ? Vector3.right : Vector3.up)).magnitude;
+            if (now > 0.001f) made.transform.localScale = Vector3.Scale(made.transform.localScale, new Vector3(1f, shape.RimRadius / now, shape.RimRadius / now));
+        }
+
+        /// <summary>The wheel's size on the road in metres, with the stock wheel's share of rim and width.</summary>
+        private static WheelShape ShapeOf(LandVehicle v, Wheel w, WheelSwap swap)
+        {
+            var model = w.wheelModel;
+            Vector3 unit = model.lossyScale;
+            var all = LocalBounds(model, swap.FirstLod);
+            var rim = LocalBounds(model, swap.Rims);
+            var wc = w.wheelCollider;
+            float radius = wc != null ? wc.radius * wc.transform.lossyScale.y : all.extents.y * Mathf.Abs(unit.y);
+            float share = all.extents.y > 0.001f ? Mathf.Clamp(rim.extents.y / all.extents.y, 0.3f, 0.95f) : 0.6f;
+            return new WheelShape
+            {
+                Radius = radius, RimRadius = radius * share, Width = all.size.x * Mathf.Abs(unit.x),
+                Right = v.transform.InverseTransformPoint(w.transform.position).x > 0f,
+            };
+        }
+
+        /// <summary>Puts a complete wheel, built in metres with its face along +X, on the wheel model's hub.</summary>
+        private static void Mount(LandVehicle v, Wheel w, WheelShape shape, GameObject made)
+        {
+            var model = w.wheelModel;
+            made.name = PartPrefix + "wheel";
+            made.transform.SetParent(model, false);
+            made.transform.localPosition = Vector3.zero;
+            made.transform.localRotation = shape.Right ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
+            Vector3 u = model.lossyScale;
+            made.transform.localScale = new Vector3(1f / Mathf.Max(0.0001f, Mathf.Abs(u.x)), 1f / Mathf.Max(0.0001f, Mathf.Abs(u.y)), 1f / Mathf.Max(0.0001f, Mathf.Abs(u.z)));
+            made.SetActive(true);
         }
 
         /// <summary>Bounds of these renderers' meshes in the space of <paramref name="space"/>.</summary>
@@ -362,6 +430,13 @@ namespace Chassis.Tune
                 {
                     foreach (var kv in sw.Recoloured) if (kv.Key != null) kv.Key.sharedMaterials = kv.Value;
                     foreach (var r in sw.Rims) if (r != null) r.forceRenderingOff = false;
+                    foreach (var r in sw.Covered) if (r != null) r.forceRenderingOff = false;
+                    if (sw.Whole != null)
+                    {
+                        if (sw.Group != null) SetFirstLod(sw.Group, sw.FirstLod);
+                        sw.Whole.transform.SetParent(null, false);
+                        UnityEngine.Object.Destroy(sw.Whole);
+                    }
                     if (sw.Made != null)
                     {
                         if (sw.Group != null) SetFirstLod(sw.Group, sw.FirstLod);
