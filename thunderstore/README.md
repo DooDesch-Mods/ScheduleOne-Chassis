@@ -81,6 +81,8 @@
 
 ![Key hints](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/08-key-hints.jpg)
 
+![Donk wheels from Marco's Bodyshop](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/13-donk.jpg)
+
 ## Requirements
 
 - **Schedule I** `0.4.7f12` (IL2CPP) with **MelonLoader 0.7.3+**.
