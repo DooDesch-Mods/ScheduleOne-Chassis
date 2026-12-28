@@ -44,7 +44,8 @@ namespace Chassis.Tune
                 if (c.XenonLights.Count == 0 && lights.headLightSources != null)
                     foreach (var src in lights.headLightSources)
                     {
-                        var l = src != null ? src._Light : null;
+                        // The field "_Light" up to game 0.4.8, the property "Light" from 0.4.9.
+                        var l = src != null ? DooDesch.Compat.GameCompat.Get<Light>(src, "Light", "_Light") : null;
                         if (l != null) c.XenonLights.Add(new KeyValuePair<Light, Color>(l, l.color));
                     }
                 foreach (var kv in c.XenonLights) if (kv.Key != null) kv.Key.color = colour;
