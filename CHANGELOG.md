@@ -4,6 +4,11 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.16.1] - 2026-12-28
+
+### Fixed
+- Headlight colours work again on game version 0.4.9.
+
 ## [1.16.0] - 2026-12-24
 
 ### Added
