@@ -498,6 +498,12 @@ namespace Chassis.Debugging
                             int n = Interior.BaseInterior.RemoveAll();
                             Say("interior cabinfit " + (Interior.BaseInterior.FitCabinParts ? "on" : "off") + ": " + n + " removed, " + Interior.BaseInterior.Refit() + " code(s) fitted again");
                         }
+                        else if (op == "floorshadow" && parts.Length > 3)
+                        {
+                            Interior.BaseInterior.FloorCasts = parts[3] != "off";
+                            int n = Interior.BaseInterior.RemoveAll();
+                            Say("interior floorshadow " + (Interior.BaseInterior.FloorCasts ? "on" : "off") + ": " + n + " removed, rebuilding");
+                        }
                         else if (op == "shell")
                         {
                             // shell: writes the body shell of the car the player sits in to UserData/Chassis/shell-<code>.obj.
