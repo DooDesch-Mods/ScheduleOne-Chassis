@@ -50,6 +50,9 @@ namespace Chassis.Interior
         /// <summary>Debug: whether the cabin light and the rear-view mirror move back under the roof; off keeps their formula places.</summary>
         internal static bool FitCabinParts = true;
 
+        /// <summary>Glazed bodies cast both faces, so their floor blocks the sun. The debug console switches it, to compare.</summary>
+        internal static bool FloorCasts = true;
+
         /// <summary>Vanilla cars get the base interior. Set from the preference at start; the debug console switches it live.</summary>
         internal static bool Enabled;
 
@@ -80,6 +83,8 @@ namespace Chassis.Interior
             internal readonly List<Renderer> Glazed = new List<Renderer>();
             /// <summary>Per glazed renderer: it only belongs to LODs past the first and has opaque panes.</summary>
             internal readonly List<bool> Far = new List<bool>();
+            /// <summary>Per glazed renderer: how it cast shadows before the glass went in.</summary>
+            internal readonly List<UnityEngine.Rendering.ShadowCastingMode> Shadows = new List<UnityEngine.Rendering.ShadowCastingMode>();
             internal Color LiningColor;
             internal readonly List<Material[]> Original = new List<Material[]>();
             internal readonly List<GameObject> Linings = new List<GameObject>();
@@ -1266,6 +1271,11 @@ namespace Chassis.Interior
                 b.Far.Add(isFar);
                 b.Original.Add(original);
                 r.sharedMaterials = copy;
+                b.Shadows.Add(r.shadowCastingMode);
+                // Clear panes cast no shadow, and the floor faces down, so it casts none by itself: the sun would come
+                // in through a window and light the ground under the car. Both faces casting closes the floor.
+                if (FloorCasts && !isFar && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On)
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
             }
             return slots;
         }
@@ -1373,7 +1383,12 @@ namespace Chassis.Interior
         {
             try
             {
-                for (int i = 0; i < b.Glazed.Count; i++) if (b.Glazed[i] != null) b.Glazed[i].sharedMaterials = b.Original[i];
+                for (int i = 0; i < b.Glazed.Count; i++)
+                {
+                    if (b.Glazed[i] == null) continue;
+                    b.Glazed[i].sharedMaterials = b.Original[i];
+                    b.Glazed[i].shadowCastingMode = b.Shadows[i];
+                }
                 for (int i = 0; i < b.Opened.Count; i++) if (b.Opened[i] != null) b.Opened[i].sharedMesh = b.Closed[i];
                 foreach (var go in b.Linings) if (go != null) UnityEngine.Object.Destroy(go);
                 Instruments.Gauges.Forget(b.V);
