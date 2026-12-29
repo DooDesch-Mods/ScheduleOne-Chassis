@@ -87,7 +87,7 @@
 
 ## Requirements
 
-- **Schedule I** `0.4.7f12` (IL2CPP) with **MelonLoader 0.7.3+**.
+- **Schedule I** `0.4.9f5` (IL2CPP) with **MelonLoader 0.7.3+**.
 - Every player in a co-op session needs Chassis.
 
 ## Settings
