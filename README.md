@@ -110,7 +110,7 @@ that is free while driving.
 
 | Component | Version / Source |
 |-----------|------------------|
-| Schedule I | `0.4.7f12` (IL2CPP, current Steam public build) |
+| Schedule I | `0.4.9f5` (IL2CPP, current Steam public build) |
 | MelonLoader | [`0.7.3+`](https://github.com/LavaGang/MelonLoader) |
 
 Every player in a co-op session needs Chassis.
