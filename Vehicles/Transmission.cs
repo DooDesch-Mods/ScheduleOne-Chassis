@@ -75,10 +75,18 @@ namespace Chassis.Vehicles
             else _set[code] = gears;
             _warned.Remove(code);
             Core.Log.Msg("[Gears] '" + code + "' " + (gears != null ? "gets a gearbox with " + (gears.Ratios?.Length ?? 0) + " gears." : "loses its gearbox."));
+            Changed(code);
+        }
+
+        /// <summary>
+        /// A gearbox or a profile changed. A vanilla cabin that is already fitted gets or loses only its lever; what mods
+        /// changed in its profile stays.
+        /// </summary>
+        internal static void Changed(string code)
+        {
             ForgetAll();
-            // A vanilla cabin that is already fitted gets or loses only its lever; what mods changed in its profile stays.
             var fitted = ChassisApi.Get(code);
-            if (BaseInterior.IsFitted(fitted)) { BaseInterior.SetLever(fitted); BaseInterior.Rebuild(code); }
+            if (BaseInterior.IsFitted(fitted) && BaseInterior.SetLever(fitted)) BaseInterior.Rebuild(code);
         }
 
         /// <summary>The gearbox a mod set for this code, or null; the profile's own is not looked at.</summary>
@@ -161,7 +169,7 @@ namespace Chassis.Vehicles
         }
 
         /// <summary>A profile changed: every gearbox reads its settings and finds its lever again. Gears stay in.</summary>
-        internal static void ForgetAll()
+        private static void ForgetAll()
         {
             foreach (var b in _boxes.Values) { Unbind(b); b.P = null; }
             _next = 0f;

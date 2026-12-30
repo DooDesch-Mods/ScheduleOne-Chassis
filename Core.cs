@@ -43,7 +43,7 @@ namespace Chassis
             Vehicles.Glovebox.LoadSetting();
             Vehicles.Bindings.Load();
             // A profile edited in place: gauges and switches look up their transforms again.
-            Api.ChassisApi.Changed += code => { Instruments.Gauges.ForgetAll(); Instruments.Controls.ForgetAll(); Vehicles.Transmission.ForgetAll(); };
+            Api.ChassisApi.Changed += code => { Instruments.Gauges.ForgetAll(); Instruments.Controls.ForgetAll(); Vehicles.Transmission.Changed(code); };
 
 #if DEBUG
             Log.Msg("Chassis (DEBUG) loaded. Type 'chassis help' in the console.");

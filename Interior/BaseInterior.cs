@@ -144,17 +144,20 @@ namespace Chassis.Interior
 
         /// <summary>
         /// A vanilla car a mod gave gears gets a lever on the console plate of the dash kit (KitMesh.Dash), one without gears
-        /// loses it. Touches nothing else in the fitted profile.
+        /// loses it. Touches nothing else in the fitted profile, nor a lever that is already there. True when that changed the parts.
         /// </summary>
-        internal static void SetLever(ChassisProfile fitted)
+        internal static bool SetLever(ChassisProfile fitted)
         {
             var parts = fitted.Interior?.Parts;
-            if (parts == null) return;
-            parts.RemoveAll(p => p.Name == GearLever);
-            var lever = Vehicles.Transmission.SetFor(fitted.Code)?.Lever;
+            if (parts == null) return false;
+            var lever = (Vehicles.Transmission.SetFor(fitted.Code) ?? fitted.Transmission)?.Lever;
             var dash = parts.Find(p => p.Kind == "dash");
-            if (lever != null && string.IsNullOrEmpty(lever.Path) && dash != null)
+            bool wanted = lever != null && string.IsNullOrEmpty(lever.Path) && dash != null;
+            if (wanted == parts.Exists(p => p.Name == GearLever)) return false;
+            if (!wanted) parts.RemoveAll(p => p.Name == GearLever);
+            else
                 parts.Add(new KitPart { Kind = "lever", Name = GearLever, Position = dash.Position + new Vector3(0f, 0.205f - dash.Size.y, -dash.Size.z - 0.2f), Size = new Vector3(0.042f, 0.2f, 0.08f), Color = new Color(0.5f, 0.5f, 0.52f) });
+            return true;
         }
 
         /// <summary>Takes the interior out of every vehicle of this code; the next tick builds it again.</summary>
