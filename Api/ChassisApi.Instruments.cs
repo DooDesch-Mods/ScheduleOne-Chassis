@@ -252,8 +252,9 @@ namespace Chassis.Api
         /// <value>
         /// Built in, with their units:
         /// "speed" (km/h or mph by the player's setting), "speed_kmh", "speed_mph", "speed_raw" (vanilla's signed km/h
-        /// without the display factor), "rpm" (800 idle to 6000), "gear" (-1 to top gear, shown as R, N, 1 by digits), "manual", "throttle" (-1 to 1), "handbrake", "brake",
-        /// "reverse", "lights", "hazard" (each 0 or 1), "indicator" (-1, 0, 1), "indicator_left" and
+        /// without the display factor), "rpm" (800 idle to 6000; with a gearbox from its idle to its redline), "gear" (-1 to
+        /// top gear, shown as R, N, 1 by digits; not valid without a gearbox), "throttle" (-1 to 1), "manual", "handbrake",
+        /// "brake", "reverse", "lights", "hazard" (each 0 or 1), "indicator" (-1, 0, 1), "indicator_left" and
         /// "indicator_right" (1 in the lit half of the flash), "steer" (-1 to 1), "steer_deg" (front wheel degrees),
         /// "clock" (HHMM), "clock_hours" (0 to 12), "clock_minutes" (0 to 60), "odometer" and "trip" (km or miles
         /// by the player's setting), "odometer_km", "trip_km", "occupied" and "driver" (0 or 1).

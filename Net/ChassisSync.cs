@@ -27,8 +27,8 @@ namespace Chassis.Net
     ///   req.tune vehicle player k v   -> tune vehicle k v             (host: only the owner, Tune.State)
     ///                                    tunes vehicle k=v;k=v         (host: a car's whole tuning)
     ///   req.glove.open / req.glove / req.glove.close -> glove.open, glove, gloves, glove.close (Glovebox)
-    ///   req.sync code version player  -> hello version, own, blink, part, side, odo, ctls, gear, pedal, drive, tunes, gloves
-    ///                                    (a client that joined, Peers)
+    ///   req.sync code protocol version player -> hello protocol version player, own, blink, part, side, odo, ctls, gear, pedal,
+    ///                                    drive, tunes, gloves          (a client that joined, Peers)
     /// Ids are FishNet object ids; numbers are invariant culture.
     /// </summary>
     internal static class ChassisSync

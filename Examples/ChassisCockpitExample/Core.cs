@@ -31,7 +31,7 @@ namespace ChassisCockpitExample
 
             ChassisApi.SetInterior(Code, Build, Configure);
 
-            // Four gears, automatic or by hand. The driver's hand moves the lever that Build makes.
+            // The driver's hand moves the lever that Build makes.
             ChassisApi.SetTransmission(Code, new TransmissionProfile
             {
                 Ratios = new[] { 3.6f, 2f, 1.35f, 1f },
@@ -76,7 +76,6 @@ namespace ChassisCockpitExample
             Part("Stick", PrimitiveType.Cube, lever.transform, new Vector3(0f, 0.09f, 0f), new Vector3(0.012f, 0.18f, 0.012f), new Color(0.5f, 0.5f, 0.52f));
             Part("Knob", PrimitiveType.Sphere, lever.transform, new Vector3(0f, 0.18f, 0f), Vector3.one * 0.045f, new Color(0.08f, 0.08f, 0.08f));
 
-            // Anchor for the gear on the dash.
             var gear = new GameObject("ExampleGear");
             gear.transform.SetParent(root.transform, false);
             gear.transform.localPosition = dial.transform.localPosition + new Vector3(0.1f, 0f, -0.01f);

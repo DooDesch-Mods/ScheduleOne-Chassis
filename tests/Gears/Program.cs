@@ -87,7 +87,7 @@ bool crossed = true; int steps = 0;
 while (!Gearset.MoveLever(ref fwd, ref side, 14f, 0f, 1.3f) && steps++ < 1000) crossed &= side == -9f || side == 0f || fwd == 0f;
 Check("second to third goes through neutral and arrives", crossed && fwd == 14f && side == 0f && steps < 100);
 
-// Which hand, seen from the seat: left-hand drive, right-hand drive (the AE86: driver 0.34 m right, stick in the middle), turned models
+// Which hand, seen from the seat: left-hand drive, a right-hand-drive car with the driver 0.34 m right of the stick, turned models
 Check("left-hand drive shifts with the right hand", Gearset.HandSide(0f, 0.28f, -0.35f, -0.2f, 0f) == 1f);
 Check("right-hand drive shifts with the left hand", Gearset.HandSide(0f, 0.28f, 0.34f, -0.2f, 0f) == -1f);
 Check("a stick by the door is taken with that hand", Gearset.HandSide(0.7f, 0.1f, 0.34f, -0.2f, 0f) == 1f);

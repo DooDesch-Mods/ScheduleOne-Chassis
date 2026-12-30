@@ -17,8 +17,8 @@ namespace Chassis.Vehicles
     ///   req.gear vehicle player gear manual -> gear vehicle gear manual
     /// The mode is kept with the car's switches (<see cref="Store"/>), so the host saves it and late joiners get it.
     ///
-    /// Vanilla keeps doing the driving. After it set the torque of the drive wheels, a gear takes its share of it away; the
-    /// brakes, the torque curve and the top speed stay vanilla's. Vehicles an NPC drives are left alone.
+    /// Vanilla keeps doing the driving. Before it sets the torque of the drive wheels, the gear's share comes off the throttle
+    /// (<see cref="Ease"/>); the brakes, the torque curve and the top speed stay vanilla's. Vehicles an NPC drives are left alone.
     /// </summary>
     internal static class Transmission
     {

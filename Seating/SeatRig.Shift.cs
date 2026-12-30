@@ -126,7 +126,7 @@ namespace Chassis.Seating
                 Core.Log.Msg("[Gears] " + Name + " leaned " + _leanMost.ToString("F3") + " m to the lever, the view went along by " + _viewMost.ToString("F3") + " m.");
                 return;
             }
-            // A hand on its way to a switch has the body.
+            // A hand on its way to a switch moves the same spine target; the lean to the lever would overwrite it.
             if (_reachB != null) return;
             _ik.BodyIK.SetSpinePosition(_frame.TransformPoint(_shiftArm.Top + _lean));
             s.spine.IKPositionWeight = Mathf.Max(s.spine.IKPositionWeight, LeanWeight * LeanShare);
