@@ -252,6 +252,19 @@ code. Before opening an issue or pull request on someone's behalf, ask that pers
 
 ## Building from source
 
+You need Windows, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), and Schedule I with MelonLoader and
+this mod's requirements installed. Start the game once with them, then run this in an empty folder:
+
+```powershell
+git clone https://github.com/DooDesch-Mods/ScheduleOne-Stash Stash
+git clone https://github.com/DooDesch-Mods/ScheduleOne-Chassis
+powershell -ExecutionPolicy Bypass -File Stash/tools/copy-game-libs.ps1 -GameRoot "C:\Program Files (x86)\Steam\steamapps\common\Schedule I"
+dotnet build ScheduleOne-Chassis -c Release -f net6.0
+```
+
+The DLL is in `ScheduleOne-Chassis/bin/Release/net6.0/`. [Stash](https://github.com/DooDesch-Mods/ScheduleOne-Stash) holds the build files my mods share, and the
+script copies the DLLs you need out of your own game. Pull requests are welcome.
+
 The project compiles two targets from one source tree: `net6.0` for IL2CPP and `netstandard2.1`
 for Mono. It reads the game and MelonLoader reference DLLs from `../Workspace/lib/<il2cpp|mono>/`
 (`game/` and `melonloader/`). Point `WorkspaceLibPath` at another folder with the same layout if
