@@ -142,6 +142,21 @@ namespace Chassis.Interior
             return n;
         }
 
+        /// <summary>
+        /// A vanilla car a mod gave gears gets a lever on the console plate of the dash kit (KitMesh.Dash), one without gears
+        /// loses it. Touches nothing else in the fitted profile.
+        /// </summary>
+        internal static void SetLever(ChassisProfile fitted)
+        {
+            var parts = fitted.Interior?.Parts;
+            if (parts == null) return;
+            parts.RemoveAll(p => p.Name == GearLever);
+            var lever = Vehicles.Transmission.SetFor(fitted.Code)?.Lever;
+            var dash = parts.Find(p => p.Kind == "dash");
+            if (lever != null && string.IsNullOrEmpty(lever.Path) && dash != null)
+                parts.Add(new KitPart { Kind = "lever", Name = GearLever, Position = dash.Position + new Vector3(0f, 0.205f - dash.Size.y, -dash.Size.z - 0.2f), Size = new Vector3(0.042f, 0.2f, 0.08f), Color = new Color(0.5f, 0.5f, 0.52f) });
+        }
+
         /// <summary>Takes the interior out of every vehicle of this code; the next tick builds it again.</summary>
         internal static void Rebuild(string code)
         {
@@ -438,10 +453,7 @@ namespace Chassis.Interior
                         fitNotes.Add("dash " + before + " corner(s) outside, front moved back " + (back0 - dash.Position.z).ToString("F2") + ", top lowered " + (top0 - dash.Position.y).ToString("F2") + (now > 0 ? ", " + now + " still outside" : ""));
                 }
                 float dashTop = dash.Position.y;
-                // A car a mod gave gears gets a lever on the console plate of the dash kit (KitMesh.Dash).
-                var lever = Vehicles.Transmission.SetFor(code)?.Lever;
-                if (lever != null && string.IsNullOrEmpty(lever.Path))
-                    parts.Add(new KitPart { Kind = "lever", Name = GearLever, Position = dash.Position + new Vector3(0f, 0.205f - dash.Size.y, -dash.Size.z - 0.2f), Size = new Vector3(0.042f, 0.2f, 0.08f), Color = new Color(0.5f, 0.5f, 0.52f) });
+                SetLever(profile);
                 Vector3 gaugesAt = new Vector3(d.x, dashTop - 0.06f, dashBack);
                 parts.Add(new KitPart { Kind = "gauges", Position = gaugesAt, Size = new Vector3(0.3f, 0.1f, 0.05f), Color = new Color(0.16f, 0.16f, 0.17f) });
                 AddInstruments(profile, gaugesAt, wheelAt, new Vector3(band.center.x, dashTop, dashBack));

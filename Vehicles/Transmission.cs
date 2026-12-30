@@ -76,8 +76,9 @@ namespace Chassis.Vehicles
             _warned.Remove(code);
             Core.Log.Msg("[Gears] '" + code + "' " + (gears != null ? "gets a gearbox with " + (gears.Ratios?.Length ?? 0) + " gears." : "loses its gearbox."));
             ForgetAll();
-            // The kit's lever comes with the fitting of a vanilla cabin.
-            if (BaseInterior.IsFitted(ChassisApi.Get(code))) BaseInterior.Refit();
+            // A vanilla cabin that is already fitted gets or loses only its lever; what mods changed in its profile stays.
+            var fitted = ChassisApi.Get(code);
+            if (BaseInterior.IsFitted(fitted)) { BaseInterior.SetLever(fitted); BaseInterior.Rebuild(code); }
         }
 
         /// <summary>The gearbox a mod set for this code, or null; the profile's own is not looked at.</summary>
@@ -117,8 +118,13 @@ namespace Chassis.Vehicles
             }
             if (b.Id < 0) b.Id = Ids.Of(lv);
             b.Top = lv.TopSpeed * Mathf.Max(1f, Tune.Apply.Find(lv)?.Stats?.Gearing ?? 1f);
-            bool manual = ManualOf(b);
-            if (manual != b.Manual) { b.Manual = manual; Aim(b); }
+            // The driver's own word counts: the switches sent for someone who joins may still hold the mode from before.
+            if (b.Mine) SetMode(b, b.Manual);
+            else
+            {
+                bool manual = ManualOf(b);
+                if (manual != b.Manual) { b.Manual = manual; Aim(b); }
+            }
             if (b.Lever == null && p.Lever != null && b.Tries < LeverTries) BindLever(b, profile, code);
             if (_early.Count > 0 && lv.DriverPlayer != null && _early.TryGetValue(b.Id, out var early))
             {
@@ -199,7 +205,7 @@ namespace Chassis.Vehicles
             {
                 b.Mine = true;
                 b.Wheels.Clear();
-                b.Wheels.AddRange(b.V.DriveWheelColliders());
+                foreach (var w in b.V.AllWheels()) if (w != null && w.wheelCollider != null) b.Wheels.Add(w.wheelCollider);
                 Apply(b, b.Gears.Automatic(1, Mathf.Max(0f, b.V.Speed_Kmh), b.Top, 0f));
                 Send(b);
                 // The host may learn only after this who sits at the wheel; a second word a moment later settles it.
@@ -356,7 +362,7 @@ namespace Chassis.Vehicles
             // A throttle against the gear never drives the other way: it brakes and then holds the car.
             bool against = b.Gear < 0 ? pedal > 0f : pedal < 0f;
             b.Hold = against && !Brakes(kmh, pedal);
-            if (b.Hold) lv.currentThrottle = 0f;
+            if (b.Hold) { b.Pedal = pedal; lv.currentThrottle = 0f; }
         }
 
         private static void Release(Box b)
@@ -367,9 +373,10 @@ namespace Chassis.Vehicles
             foreach (var wc in b.Wheels) if (wc != null) wc.brakeTorque = 0f;
         }
 
+        /// <summary>As strong as vanilla's own brake at walking pace, on all wheels.</summary>
         private static void Brake(LandVehicle lv, Box b)
         {
-            float force = lv.brakeForce != null ? lv.brakeForce.Evaluate(0f) * lv.BrakeForceMultiplier : 0f;
+            float force = lv.brakeForce != null && lv.Rb != null ? Mathf.Abs(b.Pedal) * lv.brakeForce.Evaluate(0f) * lv.BrakeForceMultiplier * lv.Rb.mass : 0f;
             foreach (var wc in b.Wheels)
             {
                 if (wc == null) continue;
