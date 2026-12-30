@@ -91,7 +91,7 @@ namespace Chassis.Vehicles
         internal static readonly Binding Ignition = new Binding("Ignition", KeyCode.I);
 
         internal static readonly Binding GearUp = new Binding("GearUp", KeyCode.LeftShift);
-        internal static readonly Binding GearDown = new Binding("GearDown", KeyCode.LeftControl);
+        internal static readonly Binding GearDown = new Binding("GearDown", KeyCode.C);
         internal static readonly Binding GearMode = new Binding("GearMode", KeyCode.U);
 
         private static int _serial;

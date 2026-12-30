@@ -53,8 +53,8 @@ namespace Chassis.Vehicles
             internal int Tries;
             internal bool HadDriver;
             // The driver's own peer only.
-            internal bool Mine, Hold, Braked, Swapped;
-            internal float CutUntil, NextAuto, ResendAt;
+            internal bool Mine, Hold, Braked, Swapped, Eased;
+            internal float Pedal, CutUntil, NextAuto, ResendAt;
             internal readonly List<WheelCollider> Wheels = new List<WheelCollider>();
         }
 
@@ -366,27 +366,34 @@ namespace Chassis.Vehicles
             foreach (var wc in b.Wheels) if (wc != null) wc.brakeTorque = 0f;
         }
 
-        private static void Pull(LandVehicle lv, Box b)
+        private static void Brake(LandVehicle lv, Box b)
         {
-            if (b.Hold)
+            float force = lv.brakeForce != null ? lv.brakeForce.Evaluate(0f) * lv.BrakeForceMultiplier : 0f;
+            foreach (var wc in b.Wheels)
             {
-                float force = lv.brakeForce != null ? lv.brakeForce.Evaluate(0f) * lv.BrakeForceMultiplier : 0f;
-                foreach (var wc in b.Wheels)
-                {
-                    if (wc == null) continue;
-                    wc.motorTorque = 0f;
-                    wc.brakeTorque = Mathf.Max(wc.brakeTorque, force);
-                }
-                b.Braked = true;
-                return;
+                if (wc == null) continue;
+                wc.motorTorque = 0f;
+                wc.brakeTorque = Mathf.Max(wc.brakeTorque, force);
             }
+            b.Braked = true;
+        }
+
+        /// <summary>
+        /// The gear's share, taken off the throttle while the torque is set and given back after. Vanilla's torque and what
+        /// other mods add to it (the nitro of Marco's Bodyshop sets the torque anew and pushes the body) go by the throttle,
+        /// so neutral, the rev limit and the shift cut hold for them too. The gauges and the sound keep the real pedal.
+        /// </summary>
+        private static void Ease(LandVehicle lv, Box b)
+        {
             float pedal = lv.currentThrottle, kmh = lv.Speed_Kmh;
             if (pedal == 0f || Brakes(kmh, pedal)) return;
             // Only a shift by hand costs pull. The automatic keeps it, so it drives like the car without gears; a cut while the
             // throttle holds a slide would end it.
             float pull = b.Manual && Time.time < b.CutUntil ? 0f : b.Gear < 0 ? 1f : b.Gears.Pull(b.Gear, Mathf.Max(0f, kmh), b.Top);
             if (pull >= 1f) return;
-            foreach (var wc in b.Wheels) if (wc != null) wc.motorTorque *= pull;
+            b.Pedal = pedal;
+            b.Eased = true;
+            lv.currentThrottle = pedal * pull;
         }
 
         [HarmonyPatch(typeof(LandVehicle), "ApplyThrottle")]
@@ -398,24 +405,34 @@ namespace Chassis.Vehicles
             {
                 if (_failed || !__instance.LocalPlayerIsDriver) return;
                 var b = Of(__instance);
+                if (b == null) return;
                 // Vanilla sets the brakes from scratch; what held the car last step must not stay on.
-                if (b == null || !b.Braked) return;
-                bool hold = b.Hold;
-                Release(b);
-                b.Hold = hold;
+                if (b.Braked)
+                {
+                    bool hold = b.Hold;
+                    Release(b);
+                    b.Hold = hold;
+                }
+                if (!b.Mine || b.Hold) return;
+                try { Ease(__instance, b); }
+                catch (Exception e) { Fail(e); }
             }
 
+            [HarmonyPriority(Priority.Last)]
             private static void Postfix(LandVehicle __instance)
             {
-                if (_failed || !__instance.LocalPlayerIsDriver) return;
-                var b = Of(__instance);
-                if (b == null || !b.Mine) return;
-                try { Pull(__instance, b); }
-                catch (Exception e)
-                {
-                    _failed = true;
-                    Core.Log.Error("[Gears] applying a gear's pull failed - gears no longer change the driving in this session: " + e);
-                }
+                var b = _failed ? null : Of(__instance);
+                if (b == null) return;
+                if (b.Eased) { b.Eased = false; __instance.currentThrottle = b.Pedal; }
+                if (!b.Mine || !b.Hold || !__instance.LocalPlayerIsDriver) return;
+                try { Brake(__instance, b); }
+                catch (Exception e) { Fail(e); }
+            }
+
+            private static void Fail(Exception e)
+            {
+                _failed = true;
+                Core.Log.Error("[Gears] applying a gear's pull failed - gears no longer change the driving in this session: " + e);
             }
         }
 

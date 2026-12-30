@@ -67,5 +67,5 @@
   "Manual / Automatic": "Manuelle / Automatique",
   "The host": "L'hôte",
   "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "Coop : {0} n'a pas Chassis ou a une version plus ancienne. Les voitures ne seront pas identiques entre vous.",
-  "Co-op: {0} has Chassis {1}, you have {2}. Everyone needs the same version.": "Coop : {0} a Chassis {1}, tu as {2}. Tout le monde a besoin de la même version."
+  "Co-op: {0} has Chassis {1}, you have {2}. These versions do not work together, please update the older one.": "Coop : {0} a Chassis {1}, tu as {2}. Ces versions ne sont pas compatibles, mettez à jour la plus ancienne."
 }

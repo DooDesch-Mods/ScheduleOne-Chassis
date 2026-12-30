@@ -82,7 +82,8 @@
   wheelchair) they show Push and Let Go with your own key bindings.
 - **Co-op:** Seats, horn, indicators, locks, owners, the cabin light and the glovebox sync through
   the host. One player at a time can have the glovebox open. In a car with gears everyone sees the
-  driver's hand and lever move. If a player has no Chassis or another version, the game says so on screen.
+  driver's hand and lever move. If a player has no Chassis or a version that does not work with
+  yours, the game says so on screen.
 
 ## Controls
 
@@ -92,7 +93,7 @@
 | `G` | Horn |
 | `H` | Headlights (vanilla) |
 | `Left arrow` / `Right arrow` | Indicator left / right. Press again to switch off. |
-| `Left shift` / `Left Ctrl` | Gear up / down, in a car with a manual gearbox: R, N, 1, 2 and so on. `W` drives in the gear that is in, backwards in R; `S` brakes. |
+| `Left shift` / `C` | Gear up / down, in a car with a manual gearbox: R, N, 1, 2 and so on. `W` drives in the gear that is in, backwards in R; `S` brakes. |
 | `U` | Switch a car with gears between manual and automatic. The car keeps the mode. |
 | `Left click` | In first person: use the switch you look at. A dot in the screen centre shows that you can. |
 | `Mouse wheel` | In first person: turn the knob or stalk you look at. |
@@ -121,7 +122,8 @@ that is free while driving.
 | Schedule I | `0.4.9f5` (IL2CPP, current Steam public build) |
 | MelonLoader | [`0.7.3+`](https://github.com/LavaGang/MelonLoader) |
 
-Every player in a co-op session needs the same version of Chassis.
+Every player in a co-op session needs Chassis. The versions may be a small update apart; if two of them do not work
+together, a message on screen says so.
 
 ## Installation
 

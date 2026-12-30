@@ -66,7 +66,7 @@ namespace Chassis.Net
                 case "req.glove.close": Glovebox.HostClose(I(m.Arg(0)), I(m.Arg(1))); break;
                 case "req.sync":
                     Core.Log.Msg("[Net] " + m.Arg(0) + " asked for the current vehicle state.");
-                    Peers.HostHello(m.Arg(0), m.Arg(1), m.Arg(2));
+                    Peers.HostHello(m.Arg(0), m.Arg(1), m.Arg(2), m.Arg(3));
                     Fleet.Broadcast(true);
                     Indicators.HostReplay();
                     Parts.HostReplay();
@@ -93,8 +93,8 @@ namespace Chassis.Net
                 case "blink": Indicators.OnBlink(I(m.Arg(0)), I(m.Arg(1))); break;
                 case "part": Parts.OnPart(I(m.Arg(0)), m.Arg(1), m.Arg(2) == "1"); break;
                 case "side": Parts.OnStorageEnd(I(m.Arg(0)), m.Arg(1) == "1"); break;
-                case "hello": Peers.OnHello(m.Arg(0)); break;
-                case "own": Peers.HostAnswered(); Fleet.ApplyState(m.Arg(0)); break;
+                case "hello": Peers.OnHello(m.Arg(0), m.Arg(1), m.Arg(2)); break;
+                case "own": Fleet.ApplyState(m.Arg(0)); break;
                 case "pedal": Pedals.OnPedal(I(m.Arg(0)), Fl(m.Arg(1)), m.Arg(2) == "1"); break;
                 case "odo": Odometer.OnOdo(m.Arg(0)); break;
                 case "reach": Seating.HandReach.OnReach(I(m.Arg(0)), I(m.Arg(1)), m.Arg(2), Fl(m.Arg(3))); break;

@@ -67,5 +67,5 @@
   "Manual / Automatic": "マニュアル / オートマ",
   "The host": "ホスト",
   "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "協力プレイ: {0} に Chassis がないか、古いバージョンです。車の状態が一致しません。",
-  "Co-op: {0} has Chassis {1}, you have {2}. Everyone needs the same version.": "協力プレイ: {0} の Chassis は {1}、あなたは {2} です。全員同じバージョンが必要です。"
+  "Co-op: {0} has Chassis {1}, you have {2}. These versions do not work together, please update the older one.": "協力プレイ: {0} の Chassis は {1}、あなたは {2} です。この組み合わせでは一緒に遊べません。古い方を更新してください。"
 }

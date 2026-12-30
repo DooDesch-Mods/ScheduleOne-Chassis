@@ -8,10 +8,10 @@ project adheres to Semantic Versioning.
 
 ### Added
 - Cars can have gears if their mod asks for them: automatic or manual, with a gear lever the driver's hand moves.
-  Left Shift and Left Ctrl shift, U switches between manual and automatic. In manual, W drives backwards in reverse gear and S brakes. All other cars drive as before.
+  Left Shift and C shift, U switches between manual and automatic. In manual, W drives backwards in reverse gear and S brakes. All other cars drive as before.
 - The hand nearer to the lever shifts, so right-hand-drive cars shift with the left hand. In first person the view follows
   the body to the lever by at most 3 cm and eases back.
-- Co-op: a message on screen names a player, or the host, without Chassis or with another version.
+- Co-op: a message on screen names a player, or the host, without Chassis or with a version that does not work with yours.
 
 ### Fixed
 - Cabins of right-hand-drive cars: the light switch no longer sits inside the centre console, and the auto ignition button
@@ -28,18 +28,6 @@ project adheres to Semantic Versioning.
 - New base interior part `lever`.
 - A gearbox has as many forward gears as it has `Ratios`, five by default. The lever's lanes spread with the number of
   gears; from about eight on, narrow them with `LeverProfile.Gate` or place them with `Slots`.
-
-### For the maintainer
-- Gears are opt-in. Vanilla still sets the torque; a gear then takes its share away. A vehicle without a
-  `TransmissionProfile`, or with an NPC at the wheel, is left alone.
-- Where things are: `Vehicles/Transmission.cs` (state, input, sync, lever), `Vehicles/GearMath.cs` (arithmetic without
-  Unity), `Seating/SeatRig.Shift.cs` (hand, lean and view), `Vehicles/GearHud.cs` (display), `Net/Peers.cs` (version check),
-  `Api/TransmissionProfile.cs` and `Api/ChassisApi.Transmission.cs` (API).
-- New messages: `req.gear` / `gear` and `hello`. `req.sync` also carries the version and the player's net id. An older
-  host ignores both; an older client logs `hello` and `gear` as unknown. Builds with the same version number are not told apart.
-- `dotnet run --project tests/Gears` checks the arithmetic, with gearboxes of one to five gears.
-- Tried in game on IL2CPP in single player, with a five-speed right-hand-drive car. Not tried yet: co-op with two
-  players, the right-hand-drive cabin fix, more than five gears, and the Mono build, which has not been compiled.
 
 ## [1.16.2] - 2026-12-29
 

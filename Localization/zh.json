@@ -67,5 +67,5 @@
   "Manual / Automatic": "手动挡 / 自动挡",
   "The host": "房主",
   "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "联机：{0} 没有安装 Chassis 或版本较旧。你们看到的车辆将不一致。",
-  "Co-op: {0} has Chassis {1}, you have {2}. Everyone needs the same version.": "联机：{0} 的 Chassis 是 {1}，你的是 {2}。所有人需要相同版本。"
+  "Co-op: {0} has Chassis {1}, you have {2}. These versions do not work together, please update the older one.": "联机：{0} 的 Chassis 是 {1}，你的是 {2}。这两个版本不兼容，请更新较旧的版本。"
 }
