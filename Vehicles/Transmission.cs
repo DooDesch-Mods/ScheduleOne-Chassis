@@ -349,7 +349,8 @@ namespace Chassis.Vehicles
                 float ahead = Mathf.Max(0f, kmh);
                 if (Gearset.Reverses(b.Gear < 0, kmh, pedal)) want = -1;
                 else if (b.Gear < 1) want = b.Gears.Automatic(1, ahead, b.Top, pedal);
-                else want = Time.time < b.NextAuto ? b.Gear : b.Gears.Automatic(b.Gear, ahead, b.Top, Mathf.Max(0f, pedal));
+                // The shortest time in a gear must not hold the car at the rev limit; with nitro it gets there sooner.
+                else want = Time.time < b.NextAuto && b.Gears.Pull(b.Gear, ahead, b.Top) > 0f ? b.Gear : b.Gears.Automatic(b.Gear, ahead, b.Top, Mathf.Max(0f, pedal));
                 if (want != b.Gear) Shift(b, want);
             }
             // A throttle against the gear never drives the other way: it brakes and then holds the car.

@@ -134,8 +134,9 @@ namespace Chassis.Interior
                 if (old != null && !_fittedCodes.Contains(code)) { Core.Log.Msg("[Interior] refit: '" + code + "' has a profile of its own - kept."); continue; }
                 if (old != null) _fitted.Remove(old);
                 _fitFailed.Remove(code);
-                FitVanilla(lv);
+                // Out first: a built interior has its own glass in the window slots, and the fit looks for the vanilla one.
                 Rebuild(code);
+                FitVanilla(lv);
                 n++;
             }
             return n;
