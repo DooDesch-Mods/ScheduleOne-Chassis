@@ -15,9 +15,14 @@ namespace Chassis.Seating
         private const float LeanIn = 0.12f, LeanOut = 0.28f;
         /// <summary>
         /// The view goes only part of the way, a few centimetres at most and slower than the body: a view that swings with
-        /// every shift makes players sick. The rest is too little to bring the neck into sight.
+        /// every shift makes players sick. That holds for a look at the road; see <see cref="FirstPersonView.LookOff"/>.
         /// </summary>
         private const float ViewShare = 0.5f, ViewMost = 0.03f, ViewSeconds = 0.25f;
+        /// <summary>
+        /// The further the player looks away from the road, in degrees, the more of the way the view goes: looking down
+        /// at the lever, a view left behind sees into the open neck.
+        /// </summary>
+        private const float RoadLook = 12f, LeverLook = 50f, LeverShare = 0.8f;
         private Vector3 _view, _viewVel;
         private Vector3 _lean, _leanTo, _leanVel;   // of the chest, in the frame's space
         private Transform _chest;
@@ -143,15 +148,16 @@ namespace Chassis.Seating
             }
             Vector3 at = _frame.InverseTransformPoint(_chest.position);
             Quaternion rot = Quaternion.Inverse(_frame.rotation) * _chest.rotation;
-            Vector3 to = Vector3.zero;
+            Vector3 to = Vector3.zero, went = Vector3.zero;
             if (still) { _chestAt = at; _chestRot = rot; _chestKnown = true; }
             else if (_chestKnown)
             {
                 Vector3 eyes = at + rot * Quaternion.Inverse(_chestRot) * (_seat.Eyes - _chestAt);
-                to = Vector3.ClampMagnitude((eyes - _seat.Eyes) * ViewShare, ViewMost);
+                went = Vector3.ClampMagnitude(eyes - _seat.Eyes, LeanMax) * LeanShare;
+                to = Vector3.ClampMagnitude(went * ViewShare, ViewMost);
             }
             _view = Vector3.SmoothDamp(_view, to, ref _viewVel, ViewSeconds, float.PositiveInfinity, dt);
-            ViewLean = _view;
+            ViewLean = Vector3.Lerp(_view, went * LeverShare, Mathf.InverseLerp(RoadLook, LeverLook, FirstPersonView.LookOff));
             _viewMost = Mathf.Max(_viewMost, ViewLean.magnitude);
         }
 

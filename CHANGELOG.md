@@ -10,7 +10,7 @@ project adheres to Semantic Versioning.
 - Cars can have gears if their mod asks for them: automatic or manual, with a gear lever the driver's hand moves.
   Left Shift and C shift, U switches between manual and automatic. In manual, W drives backwards in reverse gear and S brakes. All other cars drive as before.
 - The hand nearer to the lever shifts, so right-hand-drive cars shift with the left hand. In first person the view follows
-  the body to the lever by at most 3 cm and eases back.
+  the body to the lever by at most 3 cm and eases back, and further only while you look down at the lever.
 - Co-op: a message on screen names a player, or the host, without Chassis or with a version that does not work with yours.
 
 ### Fixed

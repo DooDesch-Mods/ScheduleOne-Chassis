@@ -21,6 +21,8 @@ namespace Chassis.Seating
         internal static bool Active { get; private set; }
 
         private static float _yaw, _pitch;
+        /// <summary>Degrees the player looks away from straight ahead.</summary>
+        internal static float LookOff => Quaternion.Angle(Quaternion.identity, Quaternion.Euler(_pitch, _yaw, 0f));
         private static float _savedNearClip = -1f;
         private static Transform _head;
         private static AvatarEffects _effects;
