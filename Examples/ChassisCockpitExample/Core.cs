@@ -11,7 +11,7 @@ namespace ChassisCockpitExample
 {
     /// <summary>
     /// Gives the Shitbox a cockpit of its own through Chassis: a dash panel, a speedometer with a needle, the
-    /// odometer as digits and a beacon switch the driver clicks in first person. The parts are primitives so the
+    /// odometer as digits, a beacon switch the driver clicks in first person and four gears with a lever. The parts are primitives so the
     /// example needs no AssetBundle; a real mod would instantiate its prefab in <see cref="Build"/> instead.
     /// </summary>
     public sealed class Core : MelonMod
@@ -30,6 +30,14 @@ namespace ChassisCockpitExample
                     + (use.By != null ? ", switched by a player" : ", switched by a mod") + "."));
 
             ChassisApi.SetInterior(Code, Build, Configure);
+
+            // Four gears, automatic or by hand. The driver's hand moves the lever that Build makes.
+            ChassisApi.SetTransmission(Code, new TransmissionProfile
+            {
+                Ratios = new[] { 3.6f, 2f, 1.35f, 1f },
+                Lever = new LeverProfile { Path = "ExampleGearLever" },
+            });
+            ChassisApi.GearChanged += (v, from, to) => LoggerInstance.Msg("Gear " + ChassisApi.GearText(v) + " in " + v.vehicleCode + ".");
 
             ChassisApi.HeadlightsChanged += (v, on) => LoggerInstance.Msg("Headlights " + (on ? "on" : "off") + " in " + v.vehicleCode + ".");
             LoggerInstance.Msg("Shitbox cockpit registered.");
@@ -61,6 +69,18 @@ namespace ChassisCockpitExample
             odo.transform.SetParent(root.transform, false);
             odo.transform.localPosition = dial.transform.localPosition + new Vector3(0f, -0.04f, -0.01f);
 
+            // The lever turns about its own origin, so the foot is an empty and the visible parts hang on it.
+            var lever = new GameObject("ExampleGearLever");
+            lever.transform.SetParent(root.transform, false);
+            lever.transform.localPosition = new Vector3(0f, eyes.y - 0.62f, eyes.z + 0.35f);
+            Part("Stick", PrimitiveType.Cube, lever.transform, new Vector3(0f, 0.09f, 0f), new Vector3(0.012f, 0.18f, 0.012f), new Color(0.5f, 0.5f, 0.52f));
+            Part("Knob", PrimitiveType.Sphere, lever.transform, new Vector3(0f, 0.18f, 0f), Vector3.one * 0.045f, new Color(0.08f, 0.08f, 0.08f));
+
+            // Anchor for the gear on the dash.
+            var gear = new GameObject("ExampleGear");
+            gear.transform.SetParent(root.transform, false);
+            gear.transform.localPosition = dial.transform.localPosition + new Vector3(0.1f, 0f, -0.01f);
+
             Part("ExampleBeaconSwitch", PrimitiveType.Cube, root.transform, dash.transform.localPosition + new Vector3(0.18f, 0f, -0.04f), new Vector3(0.02f, 0.035f, 0.015f), new Color(0.2f, 0.2f, 0.22f));
             Part("ExampleBeaconLamp", PrimitiveType.Sphere, root.transform, dash.transform.localPosition + new Vector3(0.18f, 0.05f, -0.03f), Vector3.one * 0.015f, new Color(0.3f, 0.05f, 0.05f));
             return root;
@@ -74,6 +94,7 @@ namespace ChassisCockpitExample
         {
             p.Gauges.Add(new GaugeProfile { Name = "speedo", Kind = "needle", Path = "ExampleSpeedNeedle", Source = "speed", Max = ChassisApi.UsesMph ? 80f : 130f });
             p.Gauges.Add(new GaugeProfile { Name = "odo", Kind = "digits", Path = "ExampleOdometer", Source = "odometer", Format = "0.0", Size = 0.012f, Color = Color.white });
+            p.Gauges.Add(new GaugeProfile { Name = "gear", Kind = "digits", Path = "ExampleGear", Source = "gear", Size = 0.03f, Color = Color.white });
             p.Gauges.Add(new GaugeProfile { Name = "beacon_lamp", Kind = "lamp", Path = "ExampleBeaconLamp", Source = "example.beacon", Color = Color.red });
             p.Controls.Add(new ControlProfile { Name = "beacon", Kind = "toggle", Path = "ExampleBeaconSwitch", Action = "example.beacon", Axis = Vector3.right, Angle = 30f });
         }

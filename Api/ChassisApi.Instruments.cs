@@ -53,6 +53,7 @@ namespace Chassis.Api
             Speed = Sources.Read(v, "speed");
             SpeedKmh = Sources.Read(v, "speed_kmh");
             Rpm = Sources.Read(v, "rpm");
+            Gear = Sources.Read(v, "gear");
             Throttle = Sources.Read(v, "throttle");
             Handbrake = Sources.Read(v, "handbrake");
             Brake = Sources.Read(v, "brake");
@@ -82,8 +83,14 @@ namespace Chassis.Api
         public GaugeReading SpeedKmh { get; }
 
         /// <summary>Estimated engine speed in revolutions per minute: 800 idle up to 6000 at top speed, 0 with nobody aboard.</summary>
-        /// <value>Vanilla has no engine model; this follows speed and throttle as vanilla's engine sound does.</value>
+        /// <value>
+        /// Vanilla has no engine model; this follows speed and throttle as vanilla's engine sound does. With a
+        /// <see cref="TransmissionProfile"/> and a player at the wheel it follows the gear, from that profile's idle to its redline.
+        /// </value>
         public GaugeReading Rpm { get; }
+
+        /// <summary>-1 reverse, 0 neutral, 1 and up forward; not valid without a <see cref="TransmissionProfile"/>.</summary>
+        public GaugeReading Gear { get; }
 
         /// <summary>Throttle from -1 (reverse) to 1. Synced by Chassis from the driver's peer, up to 10 times a second.</summary>
         public GaugeReading Throttle { get; }
@@ -245,7 +252,7 @@ namespace Chassis.Api
         /// <value>
         /// Built in, with their units:
         /// "speed" (km/h or mph by the player's setting), "speed_kmh", "speed_mph", "speed_raw" (vanilla's signed km/h
-        /// without the display factor), "rpm" (800 idle to 6000), "throttle" (-1 to 1), "handbrake", "brake",
+        /// without the display factor), "rpm" (800 idle to 6000), "gear" (-1 to top gear, shown as R, N, 1 by digits), "manual", "throttle" (-1 to 1), "handbrake", "brake",
         /// "reverse", "lights", "hazard" (each 0 or 1), "indicator" (-1, 0, 1), "indicator_left" and
         /// "indicator_right" (1 in the lit half of the flash), "steer" (-1 to 1), "steer_deg" (front wheel degrees),
         /// "clock" (HHMM), "clock_hours" (0 to 12), "clock_minutes" (0 to 60), "odometer" and "trip" (km or miles

@@ -56,5 +56,13 @@
   "Push": "押す",
   "Let Go": "離す",
   "Speed steering": "速度連動ステアリング",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "ハンドルの切れ角が速度に応じて小さくなり、タイヤがまっすぐに戻ります（GTA V のように）。オフ: ゲーム標準のステアリング。"
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "ハンドルの切れ角が速度に応じて小さくなり、タイヤがまっすぐに戻ります（GTA V のように）。オフ: ゲーム標準のステアリング。",
+  "Gear up": "シフトアップ",
+  "shifts up in a car with a manual gearbox": "マニュアル車でシフトアップします",
+  "Gear down": "シフトダウン",
+  "shifts down in a car with a manual gearbox": "マニュアル車でシフトダウンします",
+  "Gearbox mode": "変速モード",
+  "switches a car with gears between manual and automatic": "ギア付きの車をマニュアルとオートマで切り替えます",
+  "Gear Up / Down": "シフトアップ / ダウン",
+  "Manual / Automatic": "マニュアル / オートマ"
 }

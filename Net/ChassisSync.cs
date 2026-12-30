@@ -20,13 +20,14 @@ namespace Chassis.Net
     ///   req.lock vehicle owner 1|0    -> chirp vehicle 1|0, own ...   (host: only the owner)
     ///   req.bought buyer code         -> own ...                      (the next new vehicle of that code is the buyer's)
     ///   req.pedal vehicle thr hb      -> pedal vehicle thr hb         (driver's throttle and handbrake, Pedals)
+    ///   req.gear vehicle player gear m -> gear vehicle gear m         (driver's gear, m 1 = manual, Transmission)
     ///   req.ctl vehicle name player v -> ctl vehicle name v player    (a switch was used, Controls)
     ///   req.trip vehicle              -> odo ...                      (trip back to 0)
     ///                                    odo id,odo,trip;...           (host: odometers once a second, Odometer)
     ///   req.tune vehicle player k v   -> tune vehicle k v             (host: only the owner, Tune.State)
     ///                                    tunes vehicle k=v;k=v         (host: a car's whole tuning)
     ///   req.glove.open / req.glove / req.glove.close -> glove.open, glove, gloves, glove.close (Glovebox)
-    ///   req.sync player               -> own, blink, part, side, odo, ctls, tunes, gloves (a client that joined late)
+    ///   req.sync player               -> own, blink, part, side, odo, ctls, gear, tunes, gloves (a client that joined late)
     /// Ids are FishNet object ids; numbers are invariant culture.
     /// </summary>
     internal static class ChassisSync
@@ -56,6 +57,7 @@ namespace Chassis.Net
                 case "req.pedal": ChassisNet.ToAll("pedal", m.Arg(0), m.Arg(1), m.Arg(2) == "1" ? "1" : "0"); break;
                 case "req.reach": Seating.HandReach.HostReach(I(m.Arg(0)), I(m.Arg(1)), m.Arg(2), Fl(m.Arg(3))); break;
                 case "req.ctl": Controls.HostUse(I(m.Arg(0)), m.Arg(1), I(m.Arg(2)), Fl(m.Arg(3))); break;
+                case "req.gear": Transmission.HostGear(I(m.Arg(0)), I(m.Arg(1)), I(m.Arg(2)), m.Arg(3) == "1"); break;
                 case "req.trip": Controls.HostTrip(I(m.Arg(0))); break;
                 case "req.tune": State.HostRequest(I(m.Arg(0)), m.Arg(1), m.Arg(2), m.Arg(3)); break;
                 case "req.glove.open": Glovebox.HostOpen(I(m.Arg(0)), I(m.Arg(1))); break;
@@ -68,6 +70,7 @@ namespace Chassis.Net
                     Parts.HostReplay();
                     Odometer.Broadcast(true);
                     Controls.HostReplay();
+                    Transmission.HostReplay();
                     State.HostReplay();
                     Glovebox.HostReplay();
                     break;
@@ -90,6 +93,7 @@ namespace Chassis.Net
                 case "pedal": Pedals.OnPedal(I(m.Arg(0)), Fl(m.Arg(1)), m.Arg(2) == "1"); break;
                 case "odo": Odometer.OnOdo(m.Arg(0)); break;
                 case "reach": Seating.HandReach.OnReach(I(m.Arg(0)), I(m.Arg(1)), m.Arg(2), Fl(m.Arg(3))); break;
+                case "gear": Transmission.OnGear(I(m.Arg(0)), I(m.Arg(1)), m.Arg(2) == "1"); break;
                 case "ctl": Controls.OnUse(I(m.Arg(0)), m.Arg(1), Fl(m.Arg(2)), I(m.Arg(3))); break;
                 case "ctls": Controls.OnStates(m.Arg(0)); break;
                 case "tune": State.OnTune(I(m.Arg(0)), m.Arg(1), m.Arg(2)); break;

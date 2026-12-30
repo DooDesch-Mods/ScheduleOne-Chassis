@@ -4,6 +4,19 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+- Cars can have gears if their mod asks for them: automatic or manual, with a gear lever the driver's hand moves.
+  Left Shift and Left Ctrl shift, U switches between manual and automatic. All other cars drive as before.
+
+### For mod authors
+- `ChassisApi.SetTransmission` or `ChassisProfile.Transmission` gives a vehicle a gearbox (`TransmissionProfile`) and a
+  lever (`LeverProfile`).
+- `HasGears`, `Gear`, `GearText`, `IsManual`, `ShiftTo`, `SetManual` and the event `GearChanged`.
+- New gauge sources `gear` and `manual`; `rpm` and `VehicleTelemetry.Rpm` follow the gear in a car that has gears.
+- New base interior part `lever`.
+
 ## [1.16.2] - 2026-12-29
 
 ### Fixed

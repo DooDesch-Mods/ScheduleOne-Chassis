@@ -56,5 +56,13 @@
   "Push": "Premi",
   "Let Go": "Rilascia",
   "Speed steering": "Sterzo a velocità",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "L'angolo di sterzata diminuisce con la velocità e le ruote tornano dritte, come in GTA V. Disattivato: lo sterzo del gioco."
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "L'angolo di sterzata diminuisce con la velocità e le ruote tornano dritte, come in GTA V. Disattivato: lo sterzo del gioco.",
+  "Gear up": "Marcia su",
+  "shifts up in a car with a manual gearbox": "passa alla marcia superiore in un'auto con cambio manuale",
+  "Gear down": "Marcia giù",
+  "shifts down in a car with a manual gearbox": "scala alla marcia inferiore in un'auto con cambio manuale",
+  "Gearbox mode": "Modalità del cambio",
+  "switches a car with gears between manual and automatic": "passa dal cambio manuale a quello automatico in un'auto con le marce",
+  "Gear Up / Down": "Marcia su / giù",
+  "Manual / Automatic": "Manuale / Automatico"
 }

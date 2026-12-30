@@ -56,5 +56,13 @@
   "Push": "按住",
   "Let Go": "松开",
   "Speed steering": "车速转向",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "转向角度随车速减小，车轮会回到笔直方向，与 GTA V 相同。关闭：使用游戏自带的转向。"
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "转向角度随车速减小，车轮会回到笔直方向，与 GTA V 相同。关闭：使用游戏自带的转向。",
+  "Gear up": "升档",
+  "shifts up in a car with a manual gearbox": "在手动挡车辆中升档",
+  "Gear down": "降档",
+  "shifts down in a car with a manual gearbox": "在手动挡车辆中降档",
+  "Gearbox mode": "变速箱模式",
+  "switches a car with gears between manual and automatic": "在手动挡和自动挡之间切换有档位的车辆",
+  "Gear Up / Down": "升档 / 降档",
+  "Manual / Automatic": "手动挡 / 自动挡"
 }

@@ -43,7 +43,7 @@ namespace Chassis
             Vehicles.Glovebox.LoadSetting();
             Vehicles.Bindings.Load();
             // A profile edited in place: gauges and switches look up their transforms again.
-            Api.ChassisApi.Changed += code => { Instruments.Gauges.ForgetAll(); Instruments.Controls.ForgetAll(); };
+            Api.ChassisApi.Changed += code => { Instruments.Gauges.ForgetAll(); Instruments.Controls.ForgetAll(); Vehicles.Transmission.ForgetAll(); };
 
 #if DEBUG
             Log.Msg("Chassis (DEBUG) loaded. Type 'chassis help' in the console.");
@@ -91,6 +91,7 @@ namespace Chassis
             Instruments.Gauges.Reset();
             Instruments.Controls.Reset();
             Vehicles.Ignition.Reset();
+            Vehicles.Transmission.Reset();
             Instruments.Cockpit.Reset();
             Instruments.Watch.Reset();
             Tune.State.Reset();
@@ -127,6 +128,7 @@ namespace Chassis
             Guard("checkpoint horn", Vehicles.CheckpointHorn.Tick);
             Guard("indicators", Vehicles.Indicators.Tick);
             Guard("ignition", Vehicles.Ignition.Tick);
+            Guard("gears", Vehicles.Transmission.Tick);
             Guard("auto lights", Vehicles.AutoLights.Tick);
             Guard("cabin light", Vehicles.CabinLight.Tick);
             Guard("glovebox", Vehicles.Glovebox.Tick);

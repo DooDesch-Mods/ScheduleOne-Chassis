@@ -437,6 +437,10 @@ namespace Chassis.Interior
                         fitNotes.Add("dash " + before + " corner(s) outside, front moved back " + (back0 - dash.Position.z).ToString("F2") + ", top lowered " + (top0 - dash.Position.y).ToString("F2") + (now > 0 ? ", " + now + " still outside" : ""));
                 }
                 float dashTop = dash.Position.y;
+                // A car a mod gave gears gets a lever on the console plate of the dash kit (KitMesh.Dash).
+                var lever = Vehicles.Transmission.SetFor(code)?.Lever;
+                if (lever != null && string.IsNullOrEmpty(lever.Path))
+                    parts.Add(new KitPart { Kind = "lever", Name = GearLever, Position = dash.Position + new Vector3(0f, 0.205f - dash.Size.y, -dash.Size.z - 0.2f), Size = new Vector3(0.042f, 0.2f, 0.08f), Color = new Color(0.5f, 0.5f, 0.52f) });
                 Vector3 gaugesAt = new Vector3(d.x, dashTop - 0.06f, dashBack);
                 parts.Add(new KitPart { Kind = "gauges", Position = gaugesAt, Size = new Vector3(0.3f, 0.1f, 0.05f), Color = new Color(0.16f, 0.16f, 0.17f) });
                 AddInstruments(profile, gaugesAt, wheelAt, new Vector3(band.center.x, dashTop, dashBack));
@@ -962,6 +966,7 @@ namespace Chassis.Interior
         }
 
         internal const string GloveboxLid = "Chassis_GloveboxLid", DomeHousing = "Chassis_DomeHousing";
+        internal const string GearLever = "Chassis_GearLever";
         internal const string SpeedNeedle = "Chassis_SpeedNeedle", RpmNeedle = "Chassis_RpmNeedle";
         internal const string LightSwitch = "Chassis_LightSwitch", HazardSwitch = "Chassis_HazardSwitch", IndicatorStalk = "Chassis_IndicatorStalk", HornButton = "Chassis_HornButton";
 
@@ -1163,6 +1168,9 @@ namespace Chassis.Interior
                     break;
                 case "stalk":
                     mesh = KitMesh.Stalk(part.Size, "Chassis_stalk");
+                    break;
+                case "lever":
+                    mesh = KitMesh.Lever(part.Size, "Chassis_lever");
                     break;
                 case "key":
                     mesh = KitMesh.Key(part.Size, "Chassis_key");

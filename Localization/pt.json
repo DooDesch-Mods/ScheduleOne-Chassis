@@ -56,5 +56,13 @@
   "Push": "Pressionar",
   "Let Go": "Soltar",
   "Speed steering": "Direção por velocidade",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "O ângulo da direção diminui com a velocidade e as rodas voltam a ficar retas, como no GTA V. Desligado: a direção do jogo."
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "O ângulo da direção diminui com a velocidade e as rodas voltam a ficar retas, como no GTA V. Desligado: a direção do jogo.",
+  "Gear up": "Subir marcha",
+  "shifts up in a car with a manual gearbox": "sobe a marcha em um carro com câmbio manual",
+  "Gear down": "Reduzir marcha",
+  "shifts down in a car with a manual gearbox": "reduz a marcha em um carro com câmbio manual",
+  "Gearbox mode": "Modo do câmbio",
+  "switches a car with gears between manual and automatic": "alterna um carro com marchas entre manual e automático",
+  "Gear Up / Down": "Subir / reduzir marcha",
+  "Manual / Automatic": "Manual / Automático"
 }

@@ -261,6 +261,19 @@ namespace Chassis.Interior
             return m.Build(name);
         }
 
+        /// <summary>A gear lever standing up from its foot at the origin, the knob's middle size.y up; foot and knob in the accent colour.</summary>
+        internal static Mesh Lever(Vector3 size, string name)
+        {
+            float knob = size.x, height = size.y, foot = size.z;
+            var m = new KitMesh();
+            m.Box(new Vector3(0f, height * 0.5f, 0f), new Vector3(0.012f, height, 0.012f));
+            m.Accent();
+            m.Box(new Vector3(0f, 0.01f, 0f), new Vector3(foot, 0.03f, foot));
+            m.Box(new Vector3(0f, 0.035f, 0f), new Vector3(foot * 0.6f, 0.03f, foot * 0.6f));
+            m.Box(new Vector3(0f, height, 0f), new Vector3(knob, knob, knob));
+            return m.Build(name);
+        }
+
         /// <summary>
         /// A steering wheel around the origin in the XY plane, the column running along +Z: rim, hub with an accent horn
         /// pad, three flat spokes and the column into a shroud.

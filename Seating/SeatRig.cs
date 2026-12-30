@@ -555,6 +555,7 @@ namespace Chassis.Seating
                     Core.Log.Msg("[Seat] " + Name + (holds ? " holds " + _avatar.CurrentEquippable.name + ", right hand off the grip." : " has the right hand back on the grip."));
                 }
                 ApplyReach(s, dt);
+                ApplyShift(s, holds, dt);
             }
             if (rimGrip != _rimGrip)
             {

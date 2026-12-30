@@ -90,6 +90,10 @@ namespace Chassis.Vehicles
         internal static readonly Binding FirstPerson = new Binding("FirstPerson", KeyCode.V);
         internal static readonly Binding Ignition = new Binding("Ignition", KeyCode.I);
 
+        internal static readonly Binding GearUp = new Binding("GearUp", KeyCode.LeftShift);
+        internal static readonly Binding GearDown = new Binding("GearDown", KeyCode.LeftControl);
+        internal static readonly Binding GearMode = new Binding("GearMode", KeyCode.U);
+
         private static int _serial;
         private static bool _created;
 
@@ -111,7 +115,10 @@ namespace Chassis.Vehicles
                 IndicatorRight.Create(cat, L10n.N("Right indicator"), L10n.N("switches the right indicator on and off"));
                 FirstPerson.Create(cat, L10n.N("First person"), L10n.N("switches the first-person view in a seat"));
                 Ignition.Create(cat, L10n.N("Ignition"), L10n.N("turns the ignition key of the car you sit in"));
-                Core.Log.Msg("[Bindings] " + IndicatorLeft + ", " + IndicatorRight + ", " + FirstPerson + ", " + Ignition + ".");
+                GearUp.Create(cat, L10n.N("Gear up"), L10n.N("shifts up in a car with a manual gearbox"));
+                GearDown.Create(cat, L10n.N("Gear down"), L10n.N("shifts down in a car with a manual gearbox"));
+                GearMode.Create(cat, L10n.N("Gearbox mode"), L10n.N("switches a car with gears between manual and automatic"));
+                Core.Log.Msg("[Bindings] " + All + ".");
             }
             catch (Exception e)
             {
@@ -119,12 +126,14 @@ namespace Chassis.Vehicles
             }
         }
 
-        internal static string Describe() => "bindings: " + IndicatorLeft + ", " + IndicatorRight + ", " + FirstPerson + ", " + Ignition;
+        private static string All => string.Join(", ", new object[] { IndicatorLeft, IndicatorRight, FirstPerson, Ignition, GearUp, GearDown, GearMode });
+
+        internal static string Describe() => "bindings: " + All;
 
 #if DEBUG
         internal static Binding Find(string name)
         {
-            foreach (var b in new[] { IndicatorLeft, IndicatorRight, FirstPerson, Ignition })
+            foreach (var b in new[] { IndicatorLeft, IndicatorRight, FirstPerson, Ignition, GearUp, GearDown, GearMode })
                 if (string.Equals(b.Name, name, StringComparison.OrdinalIgnoreCase)) return b;
             return null;
         }

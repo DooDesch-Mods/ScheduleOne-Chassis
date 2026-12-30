@@ -56,5 +56,13 @@
   "Push": "Drücken",
   "Let Go": "Loslassen",
   "Speed steering": "Geschwindigkeitslenkung",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "Der Lenkeinschlag wird mit der Geschwindigkeit kleiner und die Räder richten sich wieder gerade, wie in GTA V. Aus: die Lenkung des Spiels."
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "Der Lenkeinschlag wird mit der Geschwindigkeit kleiner und die Räder richten sich wieder gerade, wie in GTA V. Aus: die Lenkung des Spiels.",
+  "Gear up": "Hochschalten",
+  "shifts up in a car with a manual gearbox": "in einem Auto mit Handschaltung hochschaltet",
+  "Gear down": "Runterschalten",
+  "shifts down in a car with a manual gearbox": "in einem Auto mit Handschaltung runterschaltet",
+  "Gearbox mode": "Getriebemodus",
+  "switches a car with gears between manual and automatic": "ein Auto mit Gangschaltung zwischen Handschaltung und Automatik umschaltet",
+  "Gear Up / Down": "Hoch- / Runterschalten",
+  "Manual / Automatic": "Handschaltung / Automatik"
 }

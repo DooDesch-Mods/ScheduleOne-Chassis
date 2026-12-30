@@ -199,13 +199,11 @@ namespace Chassis.Seating
             grip.rotation = rot;
         }
 
-        /// <summary>Every peer, after the animator: the fingers close around the rim, or open again when the grip ends.</summary>
+        /// <summary>Every peer, after the animator: the fingers close around the rim or the gear knob, or open again when the grip ends or the hand reaches for a switch.</summary>
         internal void PoseFingers()
         {
-            bool on = _rimGrip && _ikOn && Alive;
-            // A hand reaching for a switch opens.
-            Curl(_handR, on && !Reaching(1f));
-            Curl(_handL, on && !Reaching(-1f));
+            Curl(_handR, Closes(1f));
+            Curl(_handL, Closes(-1f));
         }
 
         private static void Curl(HandRig h, bool on)
@@ -260,6 +258,8 @@ namespace Chassis.Seating
         {
             _rimGrip = false;
             EndReach("left the seat");
+            _shiftLever = null;
+            _shiftK = 0f;
             Curl(_handR, false);
             Curl(_handL, false);
 #if DEBUG
