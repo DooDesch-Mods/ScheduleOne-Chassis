@@ -132,6 +132,13 @@ namespace Chassis.Seating
             rig.DriveInput = _remoteDrive.TryGetValue(id, out float d) ? d : 0f;
         }
 
+        /// <summary>Host: the strokes under way, for a client that joined late.</summary>
+        internal static void HostReplay()
+        {
+            foreach (var kv in new List<KeyValuePair<int, float>>(_remoteDrive))
+                if (kv.Value != 0f) ChassisNet.ToAll("drive", kv.Key.ToString(), ((int)kv.Value).ToString());
+        }
+
         /// <summary>Host relays a driver's stroke state; peers keep it for the remote seated body.</summary>
         internal static void OnDrive(int vehicle, float sign)
         {

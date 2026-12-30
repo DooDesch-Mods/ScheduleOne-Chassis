@@ -153,7 +153,7 @@ namespace Chassis.Seating
                 var pc = PlayerSingleton<PlayerCamera>.Instance;
                 Transform cam = pc.transform;
                 var frame = rig.Frame;
-                Vector3 eyePos = frame.TransformPoint(rig.Profile.Eyes);
+                Vector3 eyePos = frame.TransformPoint(rig.Profile.Eyes + rig.ViewLean);
                 Quaternion eyeRot = frame.rotation * Quaternion.Euler(0f, rig.Profile.Yaw, 0f) * Quaternion.Euler(_pitch, _yaw, 0f);
                 cam.position = eyePos;
                 cam.rotation = eyeRot;

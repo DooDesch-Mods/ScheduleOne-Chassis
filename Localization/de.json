@@ -64,5 +64,8 @@
   "Gearbox mode": "Getriebemodus",
   "switches a car with gears between manual and automatic": "ein Auto mit Gangschaltung zwischen Handschaltung und Automatik umschaltet",
   "Gear Up / Down": "Hoch- / Runterschalten",
-  "Manual / Automatic": "Handschaltung / Automatik"
+  "Manual / Automatic": "Handschaltung / Automatik",
+  "The host": "Der Host",
+  "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "Koop: {0} hat kein Chassis oder eine ältere Version. Autos stimmen zwischen euch nicht überein.",
+  "Co-op: {0} has Chassis {1}, you have {2}. Everyone needs the same version.": "Koop: {0} hat Chassis {1}, du hast {2}. Alle brauchen dieselbe Version."
 }

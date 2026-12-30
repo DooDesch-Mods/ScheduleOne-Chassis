@@ -64,5 +64,8 @@
   "Gearbox mode": "变速箱模式",
   "switches a car with gears between manual and automatic": "在手动挡和自动挡之间切换有档位的车辆",
   "Gear Up / Down": "升档 / 降档",
-  "Manual / Automatic": "手动挡 / 自动挡"
+  "Manual / Automatic": "手动挡 / 自动挡",
+  "The host": "房主",
+  "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "联机：{0} 没有安装 Chassis 或版本较旧。你们看到的车辆将不一致。",
+  "Co-op: {0} has Chassis {1}, you have {2}. Everyone needs the same version.": "联机：{0} 的 Chassis 是 {1}，你的是 {2}。所有人需要相同版本。"
 }

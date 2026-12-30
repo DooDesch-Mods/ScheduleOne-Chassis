@@ -893,14 +893,17 @@ namespace Chassis.Interior
             parts.Add(new KitPart { Kind = "needle", Name = RpmNeedle, Position = gauges + new Vector3(DialX, DialY, -0.017f), Size = needle, Color = orange });
             var dark = new Color(0.1f, 0.1f, 0.1f);
             var lamp = new Vector3(0.011f, 0.007f, 0.004f);
+            // The side of the cabin the driver sits on: -1 left, 1 right.
+            float toWheel = wheel.x > stack.x ? 1f : -1f;
             parts.Add(new KitPart { Kind = "lamp", Name = "Chassis_LampLeft", Position = gauges + new Vector3(-0.013f, -0.03f, -0.014f), Size = lamp, Color = dark });
             parts.Add(new KitPart { Kind = "lamp", Name = "Chassis_LampRight", Position = gauges + new Vector3(0.013f, -0.03f, -0.014f), Size = lamp, Color = dark });
             parts.Add(new KitPart { Kind = "lamp", Name = "Chassis_LampLights", Position = gauges + new Vector3(0f, -0.08f, -0.014f), Size = lamp, Color = dark });
 
-            // Light switch left of the wheel, hazard switch on the centre stack (backlit, so it shows in a dark cabin),
+            // Light switch beside the wheel on the door's side (towards the middle the centre stack would cover it), hazard
+            // switch on the centre stack (backlit, so it shows in a dark cabin),
             // horn in the hub. The stalk leaves the column down and to the left, between the left forearm and the lower
             // spoke, and its pale tip reaches past the rim.
-            parts.Add(new KitPart { Kind = "rocker", Name = LightSwitch, Position = new Vector3(wheel.x - 0.25f, gauges.y - 0.05f, gauges.z - 0.008f), Size = new Vector3(0.022f, 0.034f, 0.014f), Color = new Color(0.13f, 0.13f, 0.14f) });
+            parts.Add(new KitPart { Kind = "rocker", Name = LightSwitch, Position = new Vector3(wheel.x + toWheel * 0.25f, gauges.y - 0.05f, gauges.z - 0.008f), Size = new Vector3(0.022f, 0.034f, 0.014f), Color = new Color(0.13f, 0.13f, 0.14f) });
             parts.Add(new KitPart { Kind = "rocker", Name = HazardSwitch, Position = new Vector3(stack.x, stack.y - 0.12f, stack.z - 0.09f), Size = new Vector3(0.042f, 0.03f, 0.014f), Color = new Color(0.9f, 0.1f, 0.06f) });
             var column = Quaternion.Euler(22f, 0f, 0f);
             parts.Add(new KitPart { Kind = "stalk", Name = IndicatorStalk, Position = wheel + column * new Vector3(-0.02f, -0.01f, 0.05f), Rotation = new Vector3(22f, 0f, 55f), Size = new Vector3(0.2f, 0.012f, 0f), Color = new Color(0.1f, 0.1f, 0.11f) });
@@ -924,11 +927,10 @@ namespace Chassis.Interior
             // sit behind it. The key sticks out of it, blade and upright head, a fob in the body colour hanging below, and turns an
             // eighth to the right while the engine may run. The auto ignition button sits on the other side of the hazard switch, its amber
             // lamp above it lit while it is on.
-            float toWheel = Mathf.Sign(wheel.x - stack.x == 0f ? -1f : wheel.x - stack.x);
             var lockAt = new Vector3(stack.x + toWheel * LockFromStackCentre, stack.y - 0.12f, stack.z - 0.088f);
             parts.Add(new KitPart { Kind = "button", Name = IgnitionLock, Position = lockAt, Size = new Vector3(0.016f, 0f, 0.008f), Color = new Color(0.2f, 0.2f, 0.21f) });
             parts.Add(new KitPart { Kind = "key", Name = IgnitionKey, Parent = IgnitionLock, Position = lockAt + new Vector3(0f, 0f, -0.008f), Size = new Vector3(0.006f, 0.026f, 0.04f), Color = new Color(0.78f, 0.78f, 0.8f) });
-            var autoAt = new Vector3(stack.x + 0.05f, stack.y - 0.12f, stack.z - 0.09f);
+            var autoAt = new Vector3(stack.x - toWheel * 0.05f, stack.y - 0.12f, stack.z - 0.09f);
             parts.Add(new KitPart { Kind = "button", Name = AutoIgnitionButton, Position = autoAt, Size = new Vector3(0.012f, 0f, 0.012f), Color = new Color(0.13f, 0.13f, 0.14f) });
             parts.Add(new KitPart { Kind = "lamp", Name = AutoIgnitionLamp, Position = autoAt + new Vector3(0f, 0.022f, -0.004f), Size = new Vector3(0.008f, 0.005f, 0.004f), Color = dark });
             profile.Gauges.Add(new GaugeProfile { Name = Vehicles.Ignition.AutoName, Kind = "lamp", Path = AutoIgnitionLamp, Source = "auto_ignition", Color = new Color(1f, 0.62f, 0.1f) });

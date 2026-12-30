@@ -8,7 +8,15 @@ project adheres to Semantic Versioning.
 
 ### Added
 - Cars can have gears if their mod asks for them: automatic or manual, with a gear lever the driver's hand moves.
-  Left Shift and Left Ctrl shift, U switches between manual and automatic. All other cars drive as before.
+  Left Shift and Left Ctrl shift, U switches between manual and automatic. In manual, W drives backwards in reverse gear and S brakes. All other cars drive as before.
+- Co-op: a message on screen names a player, or the host, without Chassis or with another version.
+
+### Fixed
+- Cabins of right-hand-drive cars: the light switch no longer sits inside the centre console, and the auto ignition button
+  no longer sits next to the ignition key.
+- A vehicle whose driver does not sit in the first seat moves the driver's hands on push rims.
+- Co-op: a player who joins asks again when the host does not answer, and sees the pedals, hand strokes and gears of
+  the cars already being driven.
 
 ### For mod authors
 - `ChassisApi.SetTransmission` or `ChassisProfile.Transmission` gives a vehicle a gearbox (`TransmissionProfile`) and a

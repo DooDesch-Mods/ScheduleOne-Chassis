@@ -48,7 +48,6 @@ namespace Chassis.Vehicles
         private static string _loadedFrom;
         private static float _nextScan;
         private static string _lastBroadcast = string.Empty;
-        private static bool _askedForSync;
         private static bool _scanned;
 
         private struct Announcement { internal string Buyer; internal string Code; internal float At; }
@@ -146,16 +145,7 @@ namespace Chassis.Vehicles
 
         internal static void Tick()
         {
-            if (!ChassisNet.IsHost)
-            {
-                // A client that joined late has not seen a broadcast yet; it asks once.
-                if (!_askedForSync && Player.Local != null && GameQuestManager.Instance != null)
-                {
-                    _askedForSync = true;
-                    ChassisNet.ToHost("req.sync", MyCode());
-                }
-                return;
-            }
+            if (!ChassisNet.IsHost) return;
 
             float now = Time.unscaledTime;
             if (now < _nextScan) return;
@@ -343,7 +333,6 @@ namespace Chassis.Vehicles
             ById.Clear();
             _loadedFrom = null;
             _lastBroadcast = string.Empty;
-            _askedForSync = false;
             _scanned = false;
             Pending.Clear();
             FirstSeen.Clear();

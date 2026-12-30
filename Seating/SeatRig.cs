@@ -493,6 +493,7 @@ namespace Chassis.Seating
 #endif
             if (_glideT < 1f) { _glideT = Mathf.Min(1f, _glideT + dt / GlideSeconds); }
             ApplyGlide();
+            ViewLean = Vector3.zero;
             if (!_ikOn) return;
 #if DEBUG
             SeeHands();
@@ -556,6 +557,7 @@ namespace Chassis.Seating
                 }
                 ApplyReach(s, dt);
                 ApplyShift(s, holds, dt);
+                ApplyLean(s, dt);
             }
             if (rimGrip != _rimGrip)
             {

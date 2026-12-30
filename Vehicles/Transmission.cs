@@ -53,7 +53,7 @@ namespace Chassis.Vehicles
             internal int Tries;
             internal bool HadDriver;
             // The driver's own peer only.
-            internal bool Mine, Hold, Braked;
+            internal bool Mine, Hold, Braked, Swapped;
             internal float CutUntil, NextAuto, ResendAt;
             internal readonly List<WheelCollider> Wheels = new List<WheelCollider>();
         }
@@ -62,6 +62,8 @@ namespace Chassis.Vehicles
         private static readonly Dictionary<int, Box> _boxes = new Dictionary<int, Box>();
         private static readonly HashSet<string> _warned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static readonly List<int> _gone = new List<int>();
+        /// <summary>Gears that came before the car they belong to was ready here, by net id: 0.5 s late to find it, or still joining.</summary>
+        private static readonly Dictionary<int, KeyValuePair<int, bool>> _early = new Dictionary<int, KeyValuePair<int, bool>>();
         private static float _next;
 
         // ---- which vehicles ----------------------------------------------------------------------------------------
@@ -118,6 +120,11 @@ namespace Chassis.Vehicles
             bool manual = ManualOf(b);
             if (manual != b.Manual) { b.Manual = manual; Aim(b); }
             if (b.Lever == null && p.Lever != null && b.Tries < LeverTries) BindLever(b, profile, code);
+            if (_early.Count > 0 && lv.DriverPlayer != null && _early.TryGetValue(b.Id, out var early))
+            {
+                _early.Remove(b.Id);
+                if (!lv.LocalPlayerIsDriver) Take(b, early.Key, early.Value);
+            }
             return b;
         }
 
@@ -157,6 +164,7 @@ namespace Chassis.Vehicles
         internal static void Reset()
         {
             _boxes.Clear();
+            _early.Clear();
             _next = 0f;
         }
 
@@ -177,7 +185,7 @@ namespace Chassis.Vehicles
             {
                 if (b.P == null || b.V == null) continue;
                 bool driven = b.V.DriverPlayer != null;
-                if (b.HadDriver && !driven) { Release(b); b.Mine = false; Apply(b, 0); }
+                if (b.HadDriver && !driven) { Release(b); b.Mine = b.Swapped = false; Apply(b, 0); }
                 b.HadDriver = driven;
                 if (b.V.LocalPlayerIsDriver) { mine = b; Mine(b); }
                 Move(b, Time.deltaTime);
@@ -283,9 +291,15 @@ namespace Chassis.Vehicles
         internal static void OnGear(int vehicle, int gear, bool manual)
         {
             var lv = Registry.ById(vehicle);
-            if (lv == null || lv.LocalPlayerIsDriver) return;
-            var b = Of(lv) ?? Bind(lv);
-            if (b == null) return;
+            if (lv != null && lv.LocalPlayerIsDriver) return;
+            var b = lv != null ? Of(lv) ?? Bind(lv) : null;
+            if (b == null) { _early[vehicle] = new KeyValuePair<int, bool>(gear, manual); return; }
+            _early.Remove(vehicle);
+            Take(b, gear, manual);
+        }
+
+        private static void Take(Box b, int gear, bool manual)
+        {
             SetMode(b, manual);
             Apply(b, Mathf.Clamp(gear, -1, b.Gears.Count));
         }
@@ -302,6 +316,27 @@ namespace Chassis.Vehicles
         /// <summary>Vanilla: a pedal against the direction of travel brakes, down to walking pace.</summary>
         private static bool Brakes(float kmh, float pedal) => Mathf.Abs(kmh) >= Gearset.StandKmh && Mathf.Sign(kmh) != Mathf.Sign(pedal);
 
+        /// <summary>
+        /// By hand the lever picks the direction and the pedals keep their meaning: in reverse the forward key drives backwards
+        /// and the other one brakes. From the throttle postfix in DriveInput, before anything else reads the throttle.
+        /// </summary>
+        internal static void Swap(LandVehicle lv)
+        {
+            var b = Of(lv);
+            if (b == null || !b.Mine || !b.Manual || b.Gear >= 0) return;
+            lv.currentThrottle = -lv.currentThrottle;
+            b.Swapped = true;
+        }
+
+        /// <summary>From the prefix: vanilla finds its own value, should it not read the keys this time. Swapping twice would flip it.</summary>
+        internal static void Unswap(LandVehicle lv)
+        {
+            var b = Of(lv);
+            if (b == null || !b.Swapped) return;
+            lv.currentThrottle = -lv.currentThrottle;
+            b.Swapped = false;
+        }
+
         /// <summary>From the throttle postfix in DriveInput, after the pedals were read: the automatic, and the pedal a gear has no use for.</summary>
         internal static void Drive(LandVehicle lv)
         {
@@ -317,7 +352,7 @@ namespace Chassis.Vehicles
                 else want = Time.time < b.NextAuto ? b.Gear : b.Gears.Automatic(b.Gear, ahead, b.Top, Mathf.Max(0f, pedal));
                 if (want != b.Gear) Shift(b, want);
             }
-            // S in a forward gear or in neutral, W in reverse: never the other way, it brakes and then holds the car.
+            // A throttle against the gear never drives the other way: it brakes and then holds the car.
             bool against = b.Gear < 0 ? pedal > 0f : pedal < 0f;
             b.Hold = against && !Brakes(kmh, pedal);
             if (b.Hold) lv.currentThrottle = 0f;

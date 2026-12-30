@@ -27,7 +27,8 @@ namespace Chassis.Net
     ///   req.tune vehicle player k v   -> tune vehicle k v             (host: only the owner, Tune.State)
     ///                                    tunes vehicle k=v;k=v         (host: a car's whole tuning)
     ///   req.glove.open / req.glove / req.glove.close -> glove.open, glove, gloves, glove.close (Glovebox)
-    ///   req.sync player               -> own, blink, part, side, odo, ctls, gear, tunes, gloves (a client that joined late)
+    ///   req.sync code version player  -> hello version, own, blink, part, side, odo, ctls, gear, pedal, drive, tunes, gloves
+    ///                                    (a client that joined, Peers)
     /// Ids are FishNet object ids; numbers are invariant culture.
     /// </summary>
     internal static class ChassisSync
@@ -65,12 +66,15 @@ namespace Chassis.Net
                 case "req.glove.close": Glovebox.HostClose(I(m.Arg(0)), I(m.Arg(1))); break;
                 case "req.sync":
                     Core.Log.Msg("[Net] " + m.Arg(0) + " asked for the current vehicle state.");
+                    Peers.HostHello(m.Arg(0), m.Arg(1), m.Arg(2));
                     Fleet.Broadcast(true);
                     Indicators.HostReplay();
                     Parts.HostReplay();
                     Odometer.Broadcast(true);
                     Controls.HostReplay();
                     Transmission.HostReplay();
+                    Pedals.HostReplay();
+                    Occupants.HostReplay();
                     State.HostReplay();
                     Glovebox.HostReplay();
                     break;
@@ -89,7 +93,8 @@ namespace Chassis.Net
                 case "blink": Indicators.OnBlink(I(m.Arg(0)), I(m.Arg(1))); break;
                 case "part": Parts.OnPart(I(m.Arg(0)), m.Arg(1), m.Arg(2) == "1"); break;
                 case "side": Parts.OnStorageEnd(I(m.Arg(0)), m.Arg(1) == "1"); break;
-                case "own": Fleet.ApplyState(m.Arg(0)); break;
+                case "hello": Peers.OnHello(m.Arg(0)); break;
+                case "own": Peers.HostAnswered(); Fleet.ApplyState(m.Arg(0)); break;
                 case "pedal": Pedals.OnPedal(I(m.Arg(0)), Fl(m.Arg(1)), m.Arg(2) == "1"); break;
                 case "odo": Odometer.OnOdo(m.Arg(0)); break;
                 case "reach": Seating.HandReach.OnReach(I(m.Arg(0)), I(m.Arg(1)), m.Arg(2), Fl(m.Arg(3))); break;

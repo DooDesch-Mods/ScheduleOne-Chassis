@@ -74,6 +74,7 @@ namespace Chassis
             Rideables.Showroom.Reset();
             Vehicles.Registry.Reset();
             Vehicles.Fleet.Reset();
+            Net.Peers.Reset();
             Vehicles.Indicators.Reset();
             Vehicles.KeyHints.Reset();
             Vehicles.Parts.Reset();
@@ -124,6 +125,7 @@ namespace Chassis
             Guard("npc riders", Seating.NpcRiders.Tick);
             Guard("seated targets", Seating.SeatedTargets.Tick);
             Guard("owners", Vehicles.Fleet.Tick);
+            Guard("co-op peers", Net.Peers.Tick);
             Guard("horn", Vehicles.Horn.Tick);
             Guard("checkpoint horn", Vehicles.CheckpointHorn.Tick);
             Guard("indicators", Vehicles.Indicators.Tick);

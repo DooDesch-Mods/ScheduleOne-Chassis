@@ -38,7 +38,7 @@ namespace Chassis.Seating
         /// <summary>An arm as it was when a hand left its grip: the later poses already lean, and would push further each frame.</summary>
         private struct Arm
         {
-            internal Vector3 Shoulder, Top;      // upper arm and top spine bone, in the frame's space
+            internal Vector3 Shoulder, Top, Base;   // upper arm, top and lowest spine bone, in the frame's space
             internal float Length;
         }
 
@@ -52,6 +52,7 @@ namespace Chassis.Seating
             var spine = _ik.BodyIK.references.spine;
             Transform top = spine != null && spine.Length > 0 ? spine[spine.Length - 1] : null;
             arm.Top = top != null ? _frame.InverseTransformPoint(top.position) : arm.Shoulder;
+            arm.Base = top != null && spine[0] != null ? _frame.InverseTransformPoint(spine[0].position) : arm.Top;
             arm.Length = (fore.position - upper.position).magnitude + (hand.position - fore.position).magnitude;
             return true;
         }
