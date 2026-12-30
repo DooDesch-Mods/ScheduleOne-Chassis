@@ -58,8 +58,9 @@
   Auto.
 - **Gears, for cars whose mod asks for them:** Automatic or manual, with a gear lever the driver's
   hand moves, in first and third person and for the other players. Low gears pull hard up to the
-  redline, a gear too high pulls weakly. The gear shows above the speed. All other cars, and NPC
-  drivers, drive as in vanilla.
+  redline, a gear too high pulls weakly. The gear shows above the speed. In
+  manual, `W` drives backwards in reverse gear and `S` brakes. In first person the view moves gently
+  with the body while shifting. All other cars, and NPC drivers, drive as in vanilla.
 - **Glovebox:** Click the lid right of the centre console to open it, from the driver or the
   passenger seat. The lid swings open while the glovebox is open. It holds 2 to 4 items, by car
   size, and is saved with the car. With
@@ -188,6 +189,10 @@ Using Chassis as a dependency: see [Use as a dependency](#use-as-a-dependency).
   vanilla cars included; null takes them away. A profile of your own can carry one in
   `ChassisProfile.Transmission` instead. Set the ratios, redline, shift time and the modes the driver
   may use (`both`, `automatic`, `manual`). Everything has a default.
+- **Number of gears:** As many as `Ratios` lists, five by default, plus reverse and neutral. Each ratio
+  has to be above 0 and smaller than the one before, or the gearbox is ignored with a warning in the
+  log. With about eight gears or more the lever leans far to the side: narrow its lanes with
+  `LeverProfile.Gate`.
 - **What gears change:** They share out the pull the car already has, so top speed, brakes and tuning
   parts stay as they are.
 - **Lever:** Chassis finds a part of your model named like a gear stick (`gearstick`, `gear_lever`,

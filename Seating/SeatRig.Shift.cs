@@ -13,6 +13,12 @@ namespace Chassis.Seating
 
         /// <summary>Roughly the seconds the body takes to lean to the lever and, slower, to sit up again.</summary>
         private const float LeanIn = 0.12f, LeanOut = 0.28f;
+        /// <summary>
+        /// The view goes only part of the way, a few centimetres at most and slower than the body: a view that swings with
+        /// every shift makes players sick. The rest is too little to bring the neck into sight.
+        /// </summary>
+        private const float ViewShare = 0.5f, ViewMost = 0.03f, ViewSeconds = 0.25f;
+        private Vector3 _view, _viewVel;
         private Vector3 _lean, _leanTo, _leanVel;   // of the chest, in the frame's space
         private Transform _chest;
         private Vector3 _chestAt;                   // sitting still, in the frame's space
@@ -21,8 +27,8 @@ namespace Chassis.Seating
         private float _leanMost, _viewMost;
 
         /// <summary>
-        /// How far the lean to the lever carries the eyes, in the frame's space. First person has no head to show, so the
-        /// view has to stay on the shoulders: left behind, it would look down on the bare neck.
+        /// How far the view follows the lean to the lever, in the frame's space. First person has no head to show: left
+        /// behind entirely, the view would look down on the bare neck.
         /// </summary>
         internal Vector3 ViewLean { get; private set; }
 
@@ -83,7 +89,8 @@ namespace Chassis.Seating
         private Vector3 LeanNeeded(Arm arm, Vector3 wrist)
         {
             Vector3 way = _frame.InverseTransformPoint(wrist) - arm.Shoulder;
-            float excess = way.magnitude - arm.Length * 0.97f;
+            // In first person the arm stretches almost all the way, so the body and the view move less.
+            float excess = way.magnitude - arm.Length * (LocalView ? 0.995f : 0.97f);
             if (excess <= 0f) return Vector3.zero;
             float shoulder = (arm.Shoulder - arm.Base).magnitude, chest = (arm.Top - arm.Base).magnitude;
             float share = chest > 0.01f && shoulder > chest ? chest / shoulder : 1f;
@@ -98,10 +105,10 @@ namespace Chassis.Seating
         {
             Vector3 to = _leanTo;
             _leanTo = Vector3.zero;
-            bool local = Player != null && Player.IsLocalPlayer && FirstPersonView.Active;
+            bool local = LocalView;
             bool still = _lean == Vector3.zero;
-            if (still && to == Vector3.zero && !local) return;
-            if (local) FollowChest(still);
+            if (local) FollowChest(still, dt);
+            else _view = _viewVel = Vector3.zero;
             if (still && to == Vector3.zero) return;
 
             _lean = Vector3.SmoothDamp(_lean, to, ref _leanVel, to == Vector3.zero ? LeanOut : LeanIn, float.PositiveInfinity, dt);
@@ -109,7 +116,7 @@ namespace Chassis.Seating
             if (to == Vector3.zero && _lean.magnitude < 0.0005f)
             {
                 _lean = _leanVel = Vector3.zero;
-                if (_leanLogged) return;
+                if (_leanLogged || !local) return;
                 _leanLogged = true;
                 Core.Log.Msg("[Gears] " + Name + " leaned " + _leanMost.ToString("F3") + " m to the lever, the view went along by " + _viewMost.ToString("F3") + " m.");
                 return;
@@ -123,8 +130,10 @@ namespace Chassis.Seating
         /// <summary>0 upright to 1: takes the spine over without a jerk in the first and last centimetre.</summary>
         private float LeanShare => Mathf.Clamp01(_lean.magnitude / 0.01f);
 
-        /// <summary>The eyes sit on the chest as on a stick: they go where it goes and swing with it.</summary>
-        private void FollowChest(bool still)
+        private bool LocalView => Player != null && Player.IsLocalPlayer && FirstPersonView.Active;
+
+        /// <summary>The eyes sit on the chest as on a stick; the view eases after a part of where they went, and back.</summary>
+        private void FollowChest(bool still, float dt)
         {
             if (_chest == null)
             {
@@ -134,10 +143,15 @@ namespace Chassis.Seating
             }
             Vector3 at = _frame.InverseTransformPoint(_chest.position);
             Quaternion rot = Quaternion.Inverse(_frame.rotation) * _chest.rotation;
-            if (still) { _chestAt = at; _chestRot = rot; _chestKnown = true; return; }
-            if (!_chestKnown) return;
-            Vector3 eyes = at + rot * Quaternion.Inverse(_chestRot) * (_seat.Eyes - _chestAt);
-            ViewLean = Vector3.ClampMagnitude(eyes - _seat.Eyes, LeanMax) * LeanShare;
+            Vector3 to = Vector3.zero;
+            if (still) { _chestAt = at; _chestRot = rot; _chestKnown = true; }
+            else if (_chestKnown)
+            {
+                Vector3 eyes = at + rot * Quaternion.Inverse(_chestRot) * (_seat.Eyes - _chestAt);
+                to = Vector3.ClampMagnitude((eyes - _seat.Eyes) * ViewShare, ViewMost);
+            }
+            _view = Vector3.SmoothDamp(_view, to, ref _viewVel, ViewSeconds, float.PositiveInfinity, dt);
+            ViewLean = _view;
             _viewMost = Mathf.Max(_viewMost, ViewLean.magnitude);
         }
 
