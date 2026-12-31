@@ -146,7 +146,7 @@ namespace Chassis.Instruments
                     else
                     {
                         b.Shown = Follow(b, r.Value, dt);
-                        s = Format(b.P, b.Shown);
+                        s = b.P.Source == "gear" ? Transmission.Letter((int)r.Value) : Format(b.P, b.Shown);
                     }
                     if (s == b.LastText) return;
                     b.LastText = s;

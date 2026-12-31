@@ -493,6 +493,7 @@ namespace Chassis.Seating
 #endif
             if (_glideT < 1f) { _glideT = Mathf.Min(1f, _glideT + dt / GlideSeconds); }
             ApplyGlide();
+            ViewLean = Vector3.zero;
             if (!_ikOn) return;
 #if DEBUG
             SeeHands();
@@ -555,6 +556,8 @@ namespace Chassis.Seating
                     Core.Log.Msg("[Seat] " + Name + (holds ? " holds " + _avatar.CurrentEquippable.name + ", right hand off the grip." : " has the right hand back on the grip."));
                 }
                 ApplyReach(s, dt);
+                ApplyShift(s, holds, dt);
+                ApplyLean(s, dt);
             }
             if (rimGrip != _rimGrip)
             {

@@ -56,5 +56,16 @@
   "Push": "Appuyer",
   "Let Go": "Relâcher",
   "Speed steering": "Direction progressive",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "L'angle de braquage diminue avec la vitesse et les roues reviennent droit, comme dans GTA V. Désactivé : la direction d'origine du jeu."
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "L'angle de braquage diminue avec la vitesse et les roues reviennent droit, comme dans GTA V. Désactivé : la direction d'origine du jeu.",
+  "Gear up": "Rapport supérieur",
+  "shifts up in a car with a manual gearbox": "passe le rapport supérieur dans une voiture à boîte manuelle",
+  "Gear down": "Rapport inférieur",
+  "shifts down in a car with a manual gearbox": "passe le rapport inférieur dans une voiture à boîte manuelle",
+  "Gearbox mode": "Mode de la boîte",
+  "switches a car with gears between manual and automatic": "fait passer une voiture à vitesses de manuelle à automatique et inversement",
+  "Gear Up / Down": "Rapport supérieur / inférieur",
+  "Manual / Automatic": "Manuelle / Automatique",
+  "The host": "L'hôte",
+  "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "Coop : {0} n'a pas Chassis ou a une version plus ancienne. Les voitures ne seront pas identiques entre vous.",
+  "Co-op: {0} has Chassis {1}, you have {2}. These versions do not work together, please update the older one.": "Coop : {0} a Chassis {1}, tu as {2}. Ces versions ne sont pas compatibles, mettez à jour la plus ancienne."
 }

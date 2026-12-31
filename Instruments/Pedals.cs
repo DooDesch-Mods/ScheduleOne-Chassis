@@ -84,6 +84,14 @@ namespace Chassis.Instruments
         internal static void OnPedal(int vehicle, float throttle, bool handbrake) =>
             _synced[vehicle] = new State { Throttle = Mathf.Clamp(throttle, -1f, 1f), Handbrake = handbrake };
 
+        /// <summary>Host: the pedals of the cars being driven, for a client that joined late; a steady foot sends nothing new.</summary>
+        internal static void HostReplay()
+        {
+            foreach (var kv in new List<KeyValuePair<int, State>>(_synced))
+                if (Registry.ById(kv.Key)?.DriverPlayer != null)
+                    ChassisNet.ToAll("pedal", kv.Key.ToString(CultureInfo.InvariantCulture), kv.Value.Throttle.ToString("0.##", CultureInfo.InvariantCulture), kv.Value.Handbrake ? "1" : "0");
+        }
+
         internal static void Reset()
         {
             _synced.Clear();

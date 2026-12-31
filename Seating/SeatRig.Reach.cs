@@ -27,14 +27,47 @@ namespace Chassis.Seating
         internal static float DebugHold;
 
         private Instruments.Controls.Bound _reachB;
-        private float _reachT, _reachOut, _reachHoldS, _reachSide, _reachArm;
+        private float _reachT, _reachOut, _reachHoldS, _reachSide;
         private bool _reachKey;
-        private Vector3 _reachShoulder;      // in the frame's space, read when the reach starts
-        private Vector3 _reachTop;           // the top spine bone in the frame's space, read when the reach starts
+        private Arm _reachArm;
         private Vector3 _reachWrist;         // last frame's wrist target, world
         private bool _reachMeasure;
         private float _reachTipMin, _reachWristMin, _reachLean, _reachPeak;
         private string _reachLast = "none yet";
+
+        /// <summary>An arm as it was when a hand left its grip: the later poses already lean, and would push further each frame.</summary>
+        private struct Arm
+        {
+            internal Vector3 Shoulder, Top, Base;   // upper arm, top and lowest spine bone, in the frame's space
+            internal float Length;
+        }
+
+        private bool MeasureArm(BipedIKSolvers s, float side, out Arm arm)
+        {
+            arm = default;
+            var limb = side > 0f ? s.rightHand : s.leftHand;
+            Transform upper = limb?.bone1?.transform, fore = limb?.bone2?.transform, hand = limb?.bone3?.transform;
+            if (upper == null || fore == null || hand == null) return false;
+            arm.Shoulder = _frame.InverseTransformPoint(upper.position);
+            var spine = _ik.BodyIK.references.spine;
+            Transform top = spine != null && spine.Length > 0 ? spine[spine.Length - 1] : null;
+            arm.Top = top != null ? _frame.InverseTransformPoint(top.position) : arm.Shoulder;
+            arm.Base = top != null && spine[0] != null ? _frame.InverseTransformPoint(spine[0].position) : arm.Top;
+            arm.Length = (fore.position - upper.position).magnitude + (hand.position - fore.position).magnitude;
+            return true;
+        }
+
+        /// <summary>Leans the upper body towards a wrist target out of the arm's reach; how far, in metres.</summary>
+        private float LeanFor(BipedIKSolvers s, Arm arm, Vector3 wrist, float k)
+        {
+            Vector3 way = wrist - _frame.TransformPoint(arm.Shoulder);
+            float excess = way.magnitude - arm.Length * 0.97f;
+            if (excess <= 0f) return 0f;
+            float lean = Mathf.Min(excess, LeanMax);
+            _ik.BodyIK.SetSpinePosition(_frame.TransformPoint(arm.Top) + way.normalized * lean);
+            s.spine.IKPositionWeight = Mathf.Max(s.spine.IKPositionWeight, k * LeanWeight);
+            return lean * k;
+        }
 
         private bool Reaching(float side) => _reachB != null && _reachSide == side;
 
@@ -54,22 +87,17 @@ namespace Chassis.Seating
             float x = Vector3.Dot(point - _frame.TransformPoint(_seat.Eyes), seatRot * Vector3.right);
             float side = x >= 0f ? 1f : -1f;
             var limb = side > 0f ? s.rightHand : s.leftHand;
-            Transform upper = limb?.bone1?.transform, fore = limb?.bone2?.transform, hand = limb?.bone3?.transform;
-            if (upper == null || fore == null || hand == null) { why = Name + " has no " + (side > 0f ? "right" : "left") + " arm bones"; return -1f; }
+            if (!MeasureArm(s, side, out Arm arm)) { why = Name + " has no " + (side > 0f ? "right" : "left") + " arm bones"; return -1f; }
             EnsureHands();
             if (_reachB != null) EndReach("a new reach");
-            float dist = (point - hand.position).magnitude;
+            float dist = (point - limb.bone3.transform.position).magnitude;
             _reachOut = outSeconds > 0f ? Mathf.Clamp(outSeconds, ReachOutMin, ReachOutMax) : Mathf.Clamp(dist / ReachSpeed, ReachOutMin, ReachOutMax);
             _reachKey = string.Equals(b.P.Action, Vehicles.Ignition.ControlName, System.StringComparison.OrdinalIgnoreCase);
             _reachHoldS = (_reachKey ? KeyHold : ReachHold) + DebugHold;
             _reachB = b;
             _reachSide = side;
             _reachT = 0f;
-            _reachShoulder = _frame.InverseTransformPoint(upper.position);
-            var spineRefs = _ik.BodyIK.references.spine;
-            Transform topBone = spineRefs != null && spineRefs.Length > 0 ? spineRefs[spineRefs.Length - 1] : null;
-            _reachTop = topBone != null ? _frame.InverseTransformPoint(topBone.position) : _reachShoulder;
-            _reachArm = (fore.position - upper.position).magnitude + (hand.position - fore.position).magnitude;
+            _reachArm = arm;
             _reachMeasure = false;
             _reachTipMin = _reachWristMin = float.MaxValue;
             _reachLean = 0f; _reachPeak = 0f;
@@ -99,7 +127,7 @@ namespace Chassis.Seating
             Transform handBone = limb?.bone3?.transform;
             if (limb == null || grip == null || handBone == null) { EndReach("the arm is gone"); return; }
             Vector3 point = _reachB.T.TransformPoint(_reachB.BoxCenter);
-            Vector3 shoulder = _frame.TransformPoint(_reachShoulder);
+            Vector3 shoulder = _frame.TransformPoint(_reachArm.Shoulder);
             Vector3 dir = point - shoulder;
             if (dir.sqrMagnitude < 1e-6f) { EndReach("the switch sits at the shoulder"); return; }
             dir.Normalize();
@@ -123,16 +151,7 @@ namespace Chassis.Seating
             _reachMeasure = k > 0.99f;
 
             Vector3 wrist = point - dir * tip;
-            // Out of the arm's reach: the upper body leans towards the switch.
-            float excess = (wrist - shoulder).magnitude - _reachArm * 0.97f;
-            if (excess > 0f)
-            {
-                float lean = Mathf.Min(excess, LeanMax);
-                // From where the spine sat when the reach began: last frame's leaned pose would push it further each frame.
-                _ik.BodyIK.SetSpinePosition(_frame.TransformPoint(_reachTop) + dir * lean);
-                s.spine.IKPositionWeight = Mathf.Max(s.spine.IKPositionWeight, k * LeanWeight);
-                _reachLean = Mathf.Max(_reachLean, lean * k);
-            }
+            _reachLean = Mathf.Max(_reachLean, LeanFor(s, _reachArm, wrist, k));
 
             Quaternion rot = grip.rotation;
             if (h != null)

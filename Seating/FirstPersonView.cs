@@ -21,6 +21,8 @@ namespace Chassis.Seating
         internal static bool Active { get; private set; }
 
         private static float _yaw, _pitch;
+        /// <summary>Degrees the player looks away from straight ahead.</summary>
+        internal static float LookOff => Quaternion.Angle(Quaternion.identity, Quaternion.Euler(_pitch, _yaw, 0f));
         private static float _savedNearClip = -1f;
         private static Transform _head;
         private static AvatarEffects _effects;
@@ -153,7 +155,7 @@ namespace Chassis.Seating
                 var pc = PlayerSingleton<PlayerCamera>.Instance;
                 Transform cam = pc.transform;
                 var frame = rig.Frame;
-                Vector3 eyePos = frame.TransformPoint(rig.Profile.Eyes);
+                Vector3 eyePos = frame.TransformPoint(rig.Profile.Eyes + rig.ViewLean);
                 Quaternion eyeRot = frame.rotation * Quaternion.Euler(0f, rig.Profile.Yaw, 0f) * Quaternion.Euler(_pitch, _yaw, 0f);
                 cam.position = eyePos;
                 cam.rotation = eyeRot;

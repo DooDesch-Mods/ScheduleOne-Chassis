@@ -69,6 +69,7 @@ namespace Chassis.Debugging
                         Say("outline                      - where the highlight copies of the switch in view sit");
                         Say("ctl <switch> [value]         - use a switch of your car through the API");
                         Say("ign [key|auto]               - ignition state; turn the key or press auto ignition as the player");
+                        Say("gear [on|off|manual|auto|<n>]  - gears of your car or the nearest one; on/off gives its code a five-speed (this session)");
                         Say("cabin [open|close|put|take|mode own|trunk] - cabin light and glovebox of your car or the nearest one");
                         Say("coast [km/h] [s]             - hold your car at that speed along its facing (default 40 km/h, 5 s)");
                         Say("creator                      - finish an open character creator with the default looks (test clients)");
@@ -407,6 +408,16 @@ namespace Chassis.Debugging
                             Say("reach use: clicked '" + hit.P.Name + "'");
                         }
                         Say(Seating.HandReach.Describe());
+                        break;
+                    }
+                    case "gear":
+                    {
+                        var lv = Target(null);
+                        string act = parts.Length > 2 ? parts[2].ToLowerInvariant() : "";
+                        if (lv != null && (act == "on" || act == "off")) Api.ChassisApi.SetTransmission(Api.ChassisApi.CodeOf(lv), act == "on" ? new Api.TransmissionProfile() : null);
+                        else if (act == "manual" || act == "auto") Say("gear " + act + ": " + Api.ChassisApi.SetManual(lv, act == "manual"));
+                        else if (int.TryParse(act, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)) Say("gear " + n + ": " + Api.ChassisApi.ShiftTo(lv, n));
+                        Say(Vehicles.Transmission.Describe(lv));
                         break;
                     }
                     case "hints":

@@ -71,6 +71,9 @@ namespace Chassis.Api
         /// <summary>The base interior Chassis builds into a vehicle without one, or null for none.</summary>
         public InteriorProfile Interior;
 
+        /// <summary>The gearbox, or null to drive as in vanilla. <see cref="ChassisApi.SetTransmission"/> sets one without a profile.</summary>
+        public TransmissionProfile Transmission;
+
         /// <summary>Needles, lamps and digit displays in the cockpit.</summary>
         public List<GaugeProfile> Gauges = new List<GaugeProfile>();
 
@@ -372,7 +375,7 @@ namespace Chassis.Api
         /// <summary>
         /// "seat" (cushion and backrest), "bench" (a seat across several places), "dash", "gauges" (the hood over the
         /// dials), "wheel", and the instrument pieces "needle", "rocker" (a switch that tips), "button" (a round push
-        /// button facing back), "key" (an ignition key sticking back out of a lock: blade, upright head and a fob), "stalk" (a lever pointing left), "lamp" (a small block a lamp gauge lights), "panel" (a flat
+        /// button facing back), "key" (an ignition key sticking back out of a lock: blade, upright head and a fob), "stalk" (a lever pointing left), "lever" (a gear lever pointing up), "lamp" (a small block a lamp gauge lights), "panel" (a flat
         /// block such as a glovebox lid or a cabin light, its centre) and "mirror" (the housing of a rear-view or side
         /// mirror, its centre; its back face, local -z, carries the glass).
         /// </summary>
@@ -389,7 +392,7 @@ namespace Chassis.Api
         /// <summary>
         /// Seat and bench: middle of the cushion top. Dash: middle of the top edge at the windscreen. Gauges: middle of the
         /// back bottom edge. Wheel: centre of the rim. Needle: its pivot. Rocker, lamp: its centre. Button: the middle of
-        /// its back. Stalk: where it meets the column.
+        /// its back. Stalk: where it meets the column. Lever: its foot.
         /// </summary>
         public Vector3 Position;
 
@@ -399,7 +402,7 @@ namespace Chassis.Api
         /// <summary>
         /// Seat and bench: width, backrest height, cushion depth. Dash and gauges: width, height, depth. Wheel: rim
         /// radius, -, column length. Needle: width, length, thickness. Rocker and lamp: width, height, depth. Button:
-        /// radius, -, depth. Stalk: length, thickness, -.
+        /// radius, -, depth. Stalk: length, thickness, -. Lever: knob width, height, foot width.
         /// </summary>
         public Vector3 Size = new Vector3(0.5f, 0.6f, 0.5f);
 

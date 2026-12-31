@@ -19,7 +19,15 @@ namespace Chassis.Seating
 #endif
 
         /// <summary>A vehicle whose driver's hands ride the rims; only those need the stroke direction.</summary>
-        private static bool RimDriven(LandVehicle lv) => ChassisApi.For(lv)?.Seat(0)?.Hands?.Mode == "rim";
+        private static bool RimDriven(LandVehicle lv)
+        {
+            var profile = ChassisApi.For(lv);
+            var seats = lv.Seats;
+            if (profile == null || seats == null) return false;
+            for (int i = 0; i < seats.Length; i++)
+                if (seats[i] != null && seats[i].isDriverSeat) return profile.Seat(i)?.Hands?.Mode == "rim";
+            return profile.Seat(0)?.Hands?.Mode == "rim";
+        }
 
         [HarmonyPatch(typeof(LandVehicle), "UpdateThrottle")]
         private static class ThrottlePatch
@@ -40,6 +48,11 @@ namespace Chassis.Seating
             }
 #endif
 
+            private static void Prefix(LandVehicle __instance)
+            {
+                if (__instance.LocalPlayerIsDriver) Vehicles.Transmission.Unswap(__instance);
+            }
+
             [HarmonyPriority(Priority.First)]
             private static void Postfix(LandVehicle __instance)
             {
@@ -48,7 +61,9 @@ namespace Chassis.Seating
                 if (Time.time < DebugUntil) __instance.currentThrottle = DebugDrive.x;
                 if (Time.time < DebugUntil + 1f && Time.time >= _nextTrace) TraceDrive(__instance);
 #endif
+                Vehicles.Transmission.Swap(__instance);
                 Vehicles.Ignition.LimitThrottle(__instance);
+                Vehicles.Transmission.Drive(__instance);
                 if (RimDriven(__instance)) Occupants.LocalDrive = __instance.currentThrottle;
             }
         }

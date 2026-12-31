@@ -40,6 +40,8 @@ namespace Chassis.Instruments
             Add("speed_mph", "mph", v => Ok(Kmh(v) / KmPerMile));
             Add("speed_raw", "km/h, signed, without the display factor", v => Ok(v.Speed_Kmh));
             Add("rpm", "revolutions per minute, 0 with nobody aboard", Rpm);
+            Add("gear", "-1 reverse, 0 neutral, 1 and up; not valid without a gearbox", v => Transmission.Of(v) is Transmission.Box b ? Ok(b.Gear) : GaugeReading.Invalid);
+            Add("manual", "0 or 1, the driver shifts by hand", v => Ok(ChassisApi.IsManual(v) ? 1f : 0f));
             Add("throttle", "-1 (reverse) to 1", v => Pedals.Throttle(v));
             Add("handbrake", "0 or 1", v => Pedals.Handbrake(v));
             Add("brake", "0 or 1", v => Ok(v.BrakesApplied ? 1f : 0f));
@@ -89,6 +91,7 @@ namespace Chassis.Instruments
         private static GaugeReading Rpm(LandVehicle v)
         {
             if (!v.IsOccupied || !Ignition.Allowed(v)) return Ok(0f);
+            if (Transmission.Revs(v, out float rpm)) return Ok(rpm);
             float top = v.TopSpeed > 1f ? v.TopSpeed : 60f;
             float f = Mathf.Clamp01(Mathf.Abs(v.Speed_Kmh) / top);
             // Standing with the throttle down revs the engine; vanilla has no engine model, VehicleSound pitches by speed alone.

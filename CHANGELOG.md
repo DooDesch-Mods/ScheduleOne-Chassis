@@ -4,6 +4,31 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+- Cars can have gears if their mod asks for them: automatic or manual, with a gear lever the driver's hand moves.
+  Left Shift and C shift, U switches between manual and automatic. In manual, W drives backwards in reverse gear and S brakes. All other cars drive as before.
+- The hand nearer to the lever shifts, so right-hand-drive cars shift with the left hand. In first person the view follows
+  the body to the lever by at most 3 cm and eases back, and further only while you look down at the lever.
+- Co-op: a message on screen names a player, or the host, without Chassis or with a version that does not work with yours.
+
+### Fixed
+- Cabins of right-hand-drive cars: the light switch no longer sits inside the centre console, and the auto ignition button
+  no longer sits next to the ignition key.
+- A vehicle whose driver does not sit in the first seat moves the driver's hands on push rims.
+- Co-op: a player who joins asks again when the host does not answer, and sees the pedals, hand strokes and gears of
+  the cars already being driven.
+
+### For mod authors
+- `ChassisApi.SetTransmission` or `ChassisProfile.Transmission` gives a vehicle a gearbox (`TransmissionProfile`) and a
+  lever (`LeverProfile`).
+- `HasGears`, `Gear`, `GearText`, `IsManual`, `ShiftTo`, `SetManual` and the event `GearChanged`.
+- New gauge sources `gear` and `manual`; `rpm` and `VehicleTelemetry.Rpm` follow the gear in a car that has gears.
+- New base interior part `lever`.
+- A gearbox has as many forward gears as it has `Ratios`, five by default. The lever's lanes spread with the number of
+  gears; from about eight on, narrow them with `LeverProfile.Gate` or place them with `Slots`.
+
 ## [1.16.2] - 2026-12-29
 
 ### Fixed

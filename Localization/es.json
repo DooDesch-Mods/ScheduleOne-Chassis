@@ -56,5 +56,16 @@
   "Push": "Pulsar",
   "Let Go": "Soltar",
   "Speed steering": "Dirección por velocidad",
-  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "El ángulo del volante se reduce con la velocidad y las ruedas vuelven a enderezarse, como en GTA V. Desactivado: la dirección del juego original."
+  "The steering angle shrinks with speed and the wheels ease back to straight, as in GTA V. Off: the game's own steering.": "El ángulo del volante se reduce con la velocidad y las ruedas vuelven a enderezarse, como en GTA V. Desactivado: la dirección del juego original.",
+  "Gear up": "Subir marcha",
+  "shifts up in a car with a manual gearbox": "sube de marcha en un coche con cambio manual",
+  "Gear down": "Bajar marcha",
+  "shifts down in a car with a manual gearbox": "baja de marcha en un coche con cambio manual",
+  "Gearbox mode": "Modo de cambio",
+  "switches a car with gears between manual and automatic": "alterna un coche con marchas entre manual y automático",
+  "Gear Up / Down": "Subir / bajar marcha",
+  "Manual / Automatic": "Manual / Automático",
+  "The host": "El anfitrión",
+  "Co-op: {0} has no Chassis or an older version. Cars will not match between you.": "Cooperativo: {0} no tiene Chassis o tiene una versión anterior. Los coches no coincidirán entre vosotros.",
+  "Co-op: {0} has Chassis {1}, you have {2}. These versions do not work together, please update the older one.": "Cooperativo: {0} tiene Chassis {1}, tú tienes {2}. Estas versiones no son compatibles, actualiza la más antigua."
 }

@@ -56,6 +56,11 @@
   3 seconds of standing still. It goes off as soon as you drive. It fades in and out. Click the
   lamp to switch between Auto, On and Off; it presses in on each click. An empty car goes back to
   Auto.
+- **Gears, for cars whose mod asks for them:** Automatic or manual, with a gear lever the driver's
+  hand moves, in first and third person and for the other players. Low gears pull hard up to the
+  redline, a gear too high pulls weakly. The gear shows above the speed. In
+  manual, `W` drives backwards in reverse gear and `S` brakes. In first person the view moves gently
+  with the body while shifting. All other cars, and NPC drivers, drive as in vanilla.
 - **Glovebox:** Click the lid right of the centre console to open it, from the driver or the
   passenger seat. The lid swings open while the glovebox is open. It holds 2 to 4 items, by car
   size, and is saved with the car. With
@@ -76,7 +81,9 @@
   Person, Horn, and Indicators on vehicles with indicator lamps. While you push a vehicle (Rollin's
   wheelchair) they show Push and Let Go with your own key bindings.
 - **Co-op:** Seats, horn, indicators, locks, owners, the cabin light and the glovebox sync through
-  the host. One player at a time can have the glovebox open.
+  the host. One player at a time can have the glovebox open. In a car with gears everyone sees the
+  driver's hand and lever move. If a player has no Chassis or a version that does not work with
+  yours, the game says so on screen.
 
 ## Controls
 
@@ -86,11 +93,13 @@
 | `G` | Horn |
 | `H` | Headlights (vanilla) |
 | `Left arrow` / `Right arrow` | Indicator left / right. Press again to switch off. |
+| `Left shift` / `C` | Gear up / down, in a car with a manual gearbox: R, N, 1, 2 and so on. `W` drives in the gear that is in, backwards in R; `S` brakes. |
+| `U` | Switch a car with gears between manual and automatic. The car keeps the mode. |
 | `Left click` | In first person: use the switch you look at. A dot in the screen centre shows that you can. |
 | `Mouse wheel` | In first person: turn the knob or stalk you look at. |
 
-The indicator and first person keys can be changed, and each can also get a controller button:
-`IndicatorLeftKey`, `IndicatorRightKey`, `FirstPersonKey` and the matching `...Button` entries in
+The indicator, gear and first person keys can be changed, and each can also get a controller button:
+`IndicatorLeftKey`, `IndicatorRightKey`, `GearUpKey`, `GearDownKey`, `GearModeKey`, `FirstPersonKey` and the matching `...Button` entries in
 `UserData/MelonPreferences.cfg` under `[Chassis]`. A button is an Input System path such as
 `<Gamepad>/select`. Most pad buttons already do something in the game (Y opens the phone), so pick one
 that is free while driving.
@@ -113,7 +122,8 @@ that is free while driving.
 | Schedule I | `0.4.9f5` (IL2CPP, current Steam public build) |
 | MelonLoader | [`0.7.3+`](https://github.com/LavaGang/MelonLoader) |
 
-Every player in a co-op session needs Chassis.
+Every player in a co-op session needs Chassis. The versions may be a small update apart; if two of them do not work
+together, a message on screen says so.
 
 ## Installation
 
@@ -175,6 +185,29 @@ Using Chassis as a dependency: see [Use as a dependency](#use-as-a-dependency).
   in its seat instead of falling out (host only). The handler gets an `OccupantDown` (`Vehicle`,
   `Npc`, `Seat`, `Dead`); `RemoveOccupantDown` takes it out.
 
+### Gears
+
+- **A gearbox:** `SetTransmission(code, new TransmissionProfile { ... })` gives a vehicle code gears,
+  vanilla cars included; null takes them away. A profile of your own can carry one in
+  `ChassisProfile.Transmission` instead. Set the ratios, redline, shift time and the modes the driver
+  may use (`both`, `automatic`, `manual`). Everything has a default.
+- **Number of gears:** As many as `Ratios` lists, five by default, plus reverse and neutral. Each ratio
+  has to be above 0 and smaller than the one before, or the gearbox is ignored with a warning in the
+  log. With about eight gears or more the lever leans far to the side: narrow its lanes with
+  `LeverProfile.Gate`.
+- **What gears change:** They share out the pull the car already has, so top speed, brakes and tuning
+  parts stay as they are.
+- **Lever:** Chassis finds a part of your model named like a gear stick (`gearstick`, `gear_lever`,
+  `shifter` and the like) and measures its foot and its knob. `LeverProfile` names another part, moves
+  the knob or changes how far the lever goes; `Slots` places single gears. The stick has to be an object
+  of its own to move. The hand nearer to it shifts, seen from the seat the driver sits in: the right one
+  in a left-hand-drive car, the left one in a right-hand-drive car. The vanilla cars with the base interior
+  get a lever by themselves, and a base interior of your own can use the kit part `lever`.
+  `Lever = null` keeps the hands on the wheel, for paddles.
+- **Read and shift:** `HasGears`, `Gear`, `GearText`, `IsManual`, `GearChanged` on every peer;
+  `ShiftTo` and `SetManual` on the driver's. Gauges have the sources `gear` and `manual`, and `rpm`
+  follows the gear.
+
 ### Interiors, gauges and switches
 
 - **Your own interior:** `SetInterior(code, vehicle => yourPrefabInstance, profile => ...)`
@@ -201,7 +234,8 @@ Using Chassis as a dependency: see [Use as a dependency](#use-as-a-dependency).
   `chassis interior`, `aim`, `click` and `ctl`; `chassis help` lists them all. Players use the
   normal build.
 - **Example:** [`Examples/ChassisCockpitExample`](Examples/ChassisCockpitExample) gives the
-  Shitbox a cockpit of its own with a speedometer, odometer digits and a beacon switch.
+  Shitbox a cockpit of its own with a speedometer, odometer digits, a beacon switch and four gears
+  with a lever.
 
 ### Tuning
 
