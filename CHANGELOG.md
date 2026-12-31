@@ -4,6 +4,11 @@ All notable changes to Chassis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.17.1] - 2026-12-31
+
+### Fixed
+- Co-op: a player who quits while sitting in a car no longer leaves their body on it. Reported by J1gno.
+
 ## [1.17.0] - 2026-12-31
 
 ### Added
