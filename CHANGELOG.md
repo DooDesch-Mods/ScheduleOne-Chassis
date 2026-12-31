@@ -16,6 +16,7 @@ project adheres to Semantic Versioning.
 - Parts in the body colour follow a repaint.
 - New rims show alone: the car's mirrors no longer bring the stock rims back.
 - Passengers who get in after the driver no longer float in the side mirrors, and those who got out show in them.
+- `RemoveInterior` gives a vanilla car its gauges, switches and turning wheel back, not only the look of the cabin.
 
 ## [1.17.1] - 2026-12-31
 

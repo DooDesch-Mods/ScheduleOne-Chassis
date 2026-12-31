@@ -211,17 +211,28 @@ namespace Chassis.Api
         }
 
         /// <summary>Ends <see cref="SetInterior"/>: the vehicles of this code get the base interior again. False when there was none.</summary>
-        /// <remarks>Changes a configure callback made to the profile stay until the profile is reloaded (<see cref="Reload"/>).</remarks>
+        /// <remarks>
+        /// A vanilla car gets the base kit's wheel, gauges and switches back. Other changes a configure callback made to the
+        /// profile stay until the profile is reloaded (<see cref="Reload"/>).
+        /// </remarks>
         public static bool RemoveInterior(string code)
         {
             bool had = BaseInterior.RemoveFactory(code);
             lock (_configure) _configure.Remove(code ?? string.Empty);
+            if (had && Get(code) is ChassisProfile p && _kit.Remove(p, out var kit))
+            {
+                p.Gauges.Clear(); p.Gauges.AddRange(kit.Gauges);
+                p.Controls.Clear(); p.Controls.AddRange(kit.Controls);
+                p.Steering = kit.Steering;
+            }
             if (had) BaseInterior.Rebuild(code);
             return had;
         }
 
         private static readonly Dictionary<string, Action<ChassisProfile>> _configure = new Dictionary<string, Action<ChassisProfile>>(StringComparer.OrdinalIgnoreCase);
         private static readonly HashSet<ChassisProfile> _configuredProfiles = new HashSet<ChassisProfile>();
+        // What Configure took off a fitted profile, for RemoveInterior.
+        private static readonly Dictionary<ChassisProfile, (List<GaugeProfile> Gauges, List<ControlProfile> Controls, SteeringProfile Steering)> _kit = new Dictionary<ChassisProfile, (List<GaugeProfile>, List<ControlProfile>, SteeringProfile)>();
 
         /// <summary>Runs a mod's configure callback once on each profile object of its code.</summary>
         private static void Configure(ChassisProfile p)
@@ -236,7 +247,11 @@ namespace Chassis.Api
             {
                 // A profile Chassis fitted to a vanilla car names the base kit's wheel, needles and switches; the mod's
                 // interior has none of them.
-                if (BaseInterior.IsFitted(p)) { p.Gauges.Clear(); p.Controls.Clear(); p.Steering = null; }
+                if (BaseInterior.IsFitted(p))
+                {
+                    if (!_kit.ContainsKey(p)) _kit[p] = (new List<GaugeProfile>(p.Gauges), new List<ControlProfile>(p.Controls), p.Steering);
+                    p.Gauges.Clear(); p.Controls.Clear(); p.Steering = null;
+                }
                 configure(p);
                 Core.Log.Msg("[Interior] '" + p.Code + "' profile changed by the mod that set its interior: " + p.Gauges.Count + " gauge(s), " + p.Controls.Count + " switch(es).");
             }
