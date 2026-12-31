@@ -10,7 +10,7 @@
 > wheel that turns. Chassis adds a first person view, a horn, indicators, locks and owners, and a
 > base interior for the vanilla cars. Other mods build their vehicles on it.
 
-![Version](https://img.shields.io/badge/version-1.16.2-blue)
+![Version](https://img.shields.io/badge/version-1.17.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/chassis.svg)](https://polyfill.doomods.com/mod/chassis)
@@ -53,8 +53,10 @@
   windows from Marco's Bodyshop lower the chance: Limo halves it, lighter tints lower it less.
 - Riding and pushing the wheelchairs moved to its own mod, Rollin. Without Rollin the wheelchairs
   stay vanilla props.
-- In co-op, seats, horn, indicators, locks, owners, the cabin light and the glovebox sync through
-  the host.
+- Gears, only for cars whose mod asks for them: automatic or manual, with a lever your driver's hand
+  moves. All other cars drive as before. Gears were built by J1gno.
+- In co-op, seats, horn, indicators, locks, owners, the cabin light, the glovebox and gears sync
+  through the host.
 
 ## Controls
 
@@ -64,12 +66,16 @@
 | `G` | Horn |
 | `H` | Headlights (vanilla) |
 | `Left arrow` / `Right arrow` | Indicator left / right. Press again to switch off. |
+| `Left shift` / `C` | Gear up / down, in a car with a manual gearbox. |
+| `U` | Switch a car with gears between manual and automatic. |
 | `Left click` | In first person: use the switch you look at. |
 | `Mouse wheel` | In first person: turn the knob or stalk you look at. |
 
 ## Screenshots
 
 ![Driver in the seat](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/01-seated-driver.jpg)
+
+![Shifting gears](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/16-gear-first-person.jpg)
 
 ![Cabin light at night](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/11-cabin-light.jpg)
 
