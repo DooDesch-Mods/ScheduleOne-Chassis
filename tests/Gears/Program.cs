@@ -52,6 +52,8 @@ foreach (var s in sets)
             }
 Check("the automatic never hunts at a steady speed and load", settles);
 Check("the automatic stays inside the gears", inRange);
+Check("a short lift shifts up, and back down at once on the throttle", five.Automatic(2, 40f, Top, 0f, false) > 2 && five.Automatic(five.Automatic(2, 40f, Top, 0f, false), 40f, Top, 1f, true) == 2);
+Check("the shortest time in a gear delays a shift up, but not at the rev limit", five.Automatic(2, 40f, Top, 0f, true) == 2 && five.Automatic(1, 60f, Top, 1f, true) > 1);
 Check("standing still is first gear", five.Automatic(5, 0f, Top, 0f) == 1);
 Check("top speed is top gear", five.Automatic(1, Top, Top, 1f) == 5);
 Check("full throttle holds a gear longer", five.Automatic(1, 35f, Top, 1f) < five.Automatic(1, 35f, Top, 0f) || five.Automatic(1, 25f, Top, 1f) < five.Automatic(1, 25f, Top, 0f));
