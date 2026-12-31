@@ -355,7 +355,8 @@ namespace Chassis.Vehicles
         {
             var b = Of(vehicle, Registry.ById(vehicle));
             string[] f = (payload ?? string.Empty).Split(',');
-            for (int i = 0; i < b.Json.Length; i++) b.Json[i] = i < f.Length ? Unb64(f[i]) : string.Empty;
+            // The host's word on the number of slots too: a slot only this peer knows would swallow the item put into it.
+            b.Json = Array.ConvertAll(f, Unb64);
         }
 
         /// <summary>Host: every glovebox with something in it, for a peer that joined late.</summary>
