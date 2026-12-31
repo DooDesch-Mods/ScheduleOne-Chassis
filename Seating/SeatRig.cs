@@ -732,6 +732,12 @@ namespace Chassis.Seating
                         root.localScale = _avatarScale0;
                     }
                     else Core.Log.Msg("[Seat] " + Name + "'s avatar was already moved to " + (root.parent != null ? root.parent.name : "the scene root") + ", left there.");
+                    // The player left the game from the seat: back to how vanilla keeps the body, hidden.
+                    if (Player == null && Npc == null)
+                    {
+                        _avatar.SetVisible(false);
+                        Core.Log.Msg("[Seat] the body left in " + Code + " seat " + SeatIndex + " is hidden, its owner is gone.");
+                    }
                 }
                 if (Player != null && Player.CapCol != null)
                     foreach (var c in _ignored) if (c != null) Physics.IgnoreCollision(Player.CapCol, c, false);
