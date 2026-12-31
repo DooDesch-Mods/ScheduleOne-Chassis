@@ -68,6 +68,7 @@ global using GameQualityDropdown = Il2CppScheduleOne.UI.Settings.QualityDropdown
 global using GamePopupSelector = Il2CppScheduleOne.UIPopupSelector;
 global using GameMenuOption = Il2CppScheduleOne.UIPopupScreen_ContextMenu.ContextMenuOption;
 global using GameStateProperties = Il2CppScheduleOne.State.StateProperties;
+global using GameInGameStates = Il2CppScheduleOne.State.InGameStateMachine;
 global using GameEquippable = Il2CppScheduleOne.Equipping.Equippable;
 global using GameMeleeWeapon = Il2CppScheduleOne.Equipping.Equippable_MeleeWeapon;
 global using GameBuildableEquippable = Il2CppScheduleOne.Equipping.Equippable_BuildableItem;

@@ -77,6 +77,16 @@ namespace Chassis.Vehicles
             return gear;
         }
 
+        /// <summary>
+        /// The same with the shortest time in a gear still running (<paramref name="hold"/>): it delays a shift up, but not one
+        /// down for a driver who is back on the throttle, and never holds the car at the rev limit.
+        /// </summary>
+        internal int Automatic(int gear, float kmh, float topKmh, float load, bool hold)
+        {
+            int want = Automatic(gear, kmh, topKmh, load);
+            return hold && want > gear && Pull(gear, kmh, topKmh) > 0f ? gear : want;
+        }
+
         /// <summary>Whether the automatic is in reverse: the pedal picks the direction once the car (almost) stands.</summary>
         internal static bool Reverses(bool now, float kmh, float pedal)
         {

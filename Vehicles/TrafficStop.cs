@@ -27,8 +27,11 @@ namespace Chassis.Vehicles
         private const float StoppedHold = 1f;        // seconds the car has to stand before the officer walks up
         private const float DriveOffDistance = 5f;   // metres the car may roll once it stood
         private const float FleeDistance = 60f;      // metres between officer and car that end the stop at once
-        private const float WalkTimeout = 25f;       // seconds the officer has to reach the window
-        private const float ArriveDistance = 0.4f;   // flat metres from the window point that count as there; the game opens the search screen only within 2 m of the player
+        private const float WalkTimeout = 25f;       // seconds the officer has to reach the window, and then to finish the search
+        private const float SearchReach = 2f;        // metres to the player from which the game opens the search screen
+        private const float StandReach = 4f;         // the same for an officer who cannot get closer: a parked car keeps him up to 1.6 m off the window
+        private const float StandHold = 2f;          // seconds without a step that count as not getting closer; a walking NPC can stall for about 1 s, mostly when the hour changes
+        private const float ArriveDistance = 0.4f;   // flat metres from the window point that count as there
 
         internal enum Phase { PullOver, Approach, AtWindow }
 
@@ -48,6 +51,8 @@ namespace Chassis.Vehicles
             internal bool HasWindow;
             internal Vector3 RawWindow;
             internal Vector3 Window;
+            internal Vector3 OfficerAt;
+            internal float OfficerSince;
         }
 
         // Per officer net id, on every peer that updates the behaviour.
@@ -68,9 +73,10 @@ namespace Chassis.Vehicles
         [HarmonyPostfix]
         private static void ScreenOpened() => _screenOpening = false;
 
-        [HarmonyPatch(typeof(GameInput), nameof(GameInput.ExitAll))]
+        // Not on GameInput.ExitAll itself: IL2CPP on 0.4.9 copies it into Open, so a hook on it never runs there.
+        [HarmonyPatch(typeof(GameInGameStates), nameof(GameInGameStates.PopUntilDefault))]
         [HarmonyPrefix]
-        private static bool ExitAll()
+        private static bool PopUntilDefault()
         {
             if (!_screenOpening) return true;
             _screenOpening = false;
@@ -192,16 +198,18 @@ namespace Chassis.Vehicles
                     if (host && Vector3.Distance(lv.transform.position, stop.StoppedAt) > DriveOffDistance) { End(beh, stop, "the car drove off during the stop"); return; }
                     if (host) Walk(npc, lv, target, stop, now);
                     float reach = Vector3.Distance(npc.transform.position, target.Avatar.CenterPoint);
-                    if (stop.Phase == Phase.Approach && reach < 2f)
+                    if ((npc.transform.position - stop.OfficerAt).sqrMagnitude > 0.01f) { stop.OfficerAt = npc.transform.position; stop.OfficerSince = now; }
+                    bool there = reach < SearchReach || (reach < StandReach && now - stop.OfficerSince > StandHold);
+                    if (stop.Phase == Phase.Approach && there)
                     {
                         stop.Phase = Phase.AtWindow;
                         Core.Log.Msg("[Stop] officer " + npc.name + " is at the window of " + stop.Car + " (" + reach.ToString("F1", CultureInfo.InvariantCulture) + " m, walked " + (now - stop.PhaseStarted).ToString("F1", CultureInfo.InvariantCulture) + " s) - the search starts.");
+                        stop.PhaseStarted = now;
                     }
-                    // Opens the vanilla search screen on the target's own peer once the officer is within 2 m.
-                    SearchStep(beh);
-                    if (host && stop.Phase == Phase.Approach && now - stop.PhaseStarted > WalkTimeout)
+                    if (there) SearchStep(beh, target);
+                    if (host && now - stop.PhaseStarted > WalkTimeout)
                     {
-                        Core.Log.Warning("[Stop] officer " + npc.name + " did not reach the window of " + stop.Car + " in " + WalkTimeout.ToString("F0", CultureInfo.InvariantCulture) + " s (" + reach.ToString("F1", CultureInfo.InvariantCulture) + " m off) - the stop ends without a search.");
+                        Core.Log.Warning("[Stop] officer " + npc.name + " did not " + (stop.Phase == Phase.Approach ? "reach the window of " : "finish the search at ") + stop.Car + " in " + WalkTimeout.ToString("F0", CultureInfo.InvariantCulture) + " s (" + reach.ToString("F1", CultureInfo.InvariantCulture) + " m off) - the stop ends.");
                         Stops.Remove(Ids.Of(npc));
                         beh.Disable_Networked(null);
                         beh.Deactivate_Networked(null);
@@ -267,13 +275,27 @@ namespace Chassis.Vehicles
             beh.Escalate();
         }
 
+        /// <summary>
+        /// Opens the vanilla search screen on the target's own peer. Vanilla measures its 2 m from the behaviour's own
+        /// object, so that object stands at the player for the call; the officer does not move.
+        /// </summary>
+        private static void SearchStep(GameBodySearch beh, Player target)
+        {
+            if (!target.IsOwner) return;
+            var t = beh.transform;
+            var was = t.position;
+            t.position = target.Avatar.CenterPoint;
+            try { UpdateSearch(beh); }
+            finally { t.position = was; }
+        }
+
 #if IL2CPP
-        private static void SearchStep(GameBodySearch beh) => beh.UpdateSearch();
+        private static void UpdateSearch(GameBodySearch beh) => beh.UpdateSearch();
         private static void ResetSearchTime(GameBodySearch beh) => beh.searchTime = 0f;
 #else
         private static readonly System.Reflection.MethodInfo _updateSearch = AccessTools.Method(typeof(GameBodySearch), "UpdateSearch");
         private static readonly AccessTools.FieldRef<GameBodySearch, float> _searchTime = AccessTools.FieldRefAccess<GameBodySearch, float>("searchTime");
-        private static void SearchStep(GameBodySearch beh) => _updateSearch.Invoke(beh, null);
+        private static void UpdateSearch(GameBodySearch beh) => _updateSearch.Invoke(beh, null);
         private static void ResetSearchTime(GameBodySearch beh) => _searchTime(beh) = 0f;
 #endif
 

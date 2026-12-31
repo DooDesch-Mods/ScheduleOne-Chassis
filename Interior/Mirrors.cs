@@ -659,6 +659,12 @@ namespace Chassis.Interior
             return r;
         }
 
+        /// <summary>The car got other parts or people: what hides from its mirrors is listed again.</summary>
+        internal static void Recollect(LandVehicle car)
+        {
+            if (car != null && _rigs.TryGetValue(car.GetInstanceID(), out var rig)) rig.Collected = false;
+        }
+
         /// <summary>The car's own renderers and the Chassis kit inside it, to hide from its mirrors.</summary>
         private static void CollectCar(Rig rig)
         {
@@ -717,6 +723,8 @@ namespace Chassis.Interior
                 Frame(rig, v, main.transform.position);
                 if (!ShowsOwnCar)
                 {
+                    // A render that broke off left its car hidden; hiding it again would keep it so.
+                    if (_hiddenRig != null) AfterCamera(default, null);
                     Hide(rig.Body);
                     _carHidden = true;
                     _hiddenRig = rig;
@@ -746,7 +754,14 @@ namespace Chassis.Interior
 
         private static void Hide(List<KeyValuePair<Renderer, bool>> list)
         {
-            foreach (var kv in list) if (kv.Key != null) kv.Key.forceRenderingOff = true;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var r = list[i].Key;
+                if (r == null) continue;
+                // Read now: tuning hides and shows the stock rims while the car keeps its mirrors.
+                list[i] = new KeyValuePair<Renderer, bool>(r, r.forceRenderingOff);
+                r.forceRenderingOff = true;
+            }
         }
 
         private static void Restore(List<KeyValuePair<Renderer, bool>> list)

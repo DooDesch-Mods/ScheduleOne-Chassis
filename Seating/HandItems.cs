@@ -49,10 +49,19 @@ namespace Chassis.Seating
 
         private static bool _logged;
 
-        /// <summary>Before the vehicle pushes its state: the state carries the seated properties from then on.</summary>
-        [HarmonyPatch(typeof(LandVehicle), "EnterVehicle", new Type[0])]
+        /// <summary>
+        /// Before the vehicle pushes its state: the state carries the seated properties from then on. IL2CPP on 0.4.9 copies
+        /// <c>EnterVehicle</c> into <c>Interacted</c>, so a player getting in never reaches a hook on it; mods call it directly.
+        /// </summary>
+        [HarmonyPatch]
         private static class EnterPatch
         {
+            private static IEnumerable<MethodBase> TargetMethods()
+            {
+                yield return AccessTools.Method(typeof(LandVehicle), "Interacted");
+                yield return AccessTools.Method(typeof(LandVehicle), "EnterVehicle", Type.EmptyTypes);
+            }
+
             private static void Prefix(LandVehicle __instance)
             {
                 try

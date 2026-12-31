@@ -244,6 +244,13 @@ namespace Chassis.Seating
                 try { Leave(__instance, "exited"); }
                 catch (Exception e) { Core.Log.Error("[Seat] releasing " + SeatRig.Who(__instance) + " before ExitVehicle failed: " + e); }
             }
+
+            // Vanilla lets the capsule collide with the car again but moves it out only in the next Update. A physics step
+            // before that shoves the car away, and an officer at the window who gets hit by it arrests the player for assault.
+            private static void Postfix(Player __instance)
+            {
+                if (__instance.CapCol != null && __instance.Avatar != null) __instance.CapCol.transform.position = __instance.Avatar.transform.position;
+            }
         }
 
         /// <summary>Remote players: vanilla re-parents and hides their body here (it skips the owner).</summary>

@@ -159,6 +159,7 @@ namespace Chassis.Seating
             _rimL = FindRim(seat.Hands?.LeftWheel);
             _rimR = FindRim(seat.Hands?.RightWheel);
             if (_ik != null && _ik.BodyIK != null) SetIK();
+            Interior.Mirrors.Recollect(_lv);
 
             Core.Log.Msg("[Seat] " + Name + (IsPusher ? " pushing " + Code : " seated in " + Code + " seat " + SeatIndex) + " (" + Vehicle.name + "), glide " + (glide ? GlideSeconds + " s" : "off")
                 + ", hands " + (seat.Hands != null ? seat.Hands.Mode : "none") + (seat.Hands?.Mode == "rim" ? (_rimL != null && _rimR != null ? " on both rims" : " but a rim is missing") : "")
@@ -700,6 +701,7 @@ namespace Chassis.Seating
         /// <summary>Puts the avatar back where vanilla keeps it and restores every IK value.</summary>
         internal void Detach(string why)
         {
+            Interior.Mirrors.Recollect(_lv);
             try
             {
                 if (_ikOn && _ik != null && _ik.BodyIK != null)
