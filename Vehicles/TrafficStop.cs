@@ -68,9 +68,10 @@ namespace Chassis.Vehicles
         [HarmonyPostfix]
         private static void ScreenOpened() => _screenOpening = false;
 
-        [HarmonyPatch(typeof(GameInput), nameof(GameInput.ExitAll))]
+        // Not on GameInput.ExitAll itself: IL2CPP on 0.4.9 copies it into Open, so a hook on it never runs there.
+        [HarmonyPatch(typeof(GameInGameStates), nameof(GameInGameStates.PopUntilDefault))]
         [HarmonyPrefix]
-        private static bool ExitAll()
+        private static bool PopUntilDefault()
         {
             if (!_screenOpening) return true;
             _screenOpening = false;

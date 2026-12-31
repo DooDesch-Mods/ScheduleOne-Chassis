@@ -68,6 +68,7 @@ global using GameQualityDropdown = ScheduleOne.UI.Settings.QualityDropdown;
 global using GamePopupSelector = ScheduleOne.UIPopupSelector;
 global using GameMenuOption = ScheduleOne.UIPopupScreen_ContextMenu.ContextMenuOption;
 global using GameStateProperties = ScheduleOne.State.StateProperties;
+global using GameInGameStates = ScheduleOne.State.InGameStateMachine;
 global using GameEquippable = ScheduleOne.Equipping.Equippable;
 global using GameMeleeWeapon = ScheduleOne.Equipping.Equippable_MeleeWeapon;
 global using GameBuildableEquippable = ScheduleOne.Equipping.Equippable_BuildableItem;
