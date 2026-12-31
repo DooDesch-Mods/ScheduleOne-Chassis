@@ -104,9 +104,8 @@ namespace Chassis.Vehicles
             switch (code)
             {
                 case "shitbox":
-                case "shitbox_police":
-                case "coupe": return 2;
-                case "van": return 4;
+                case "shitbox_police": return 2;
+                case "veeper": return 4;
                 default: return 3;
             }
         }
