@@ -199,8 +199,13 @@ namespace Chassis.Seating
                 if (!npc.IsInVehicle) { Core.Log.Msg("[Targets] " + SeatRig.Who(npc) + " got out by its own behaviour, as in vanilla."); continue; }
                 Core.Log.Msg("[Targets] " + SeatRig.Who(npc) + " is still in " + Registry.Name(npc.CurrentVehicle) + " with no behaviour to take it out; it gets out and falls.");
                 npc.ExitVehicle();
-                if (npc.Movement != null && npc.Avatar != null && !npc.Avatar.Ragdolled) npc.Movement.ActivateRagdoll(Vector3.zero, Vector3.zero, 0f);
+                Fall(npc);
             }
+        }
+
+        private static void Fall(NPC npc)
+        {
+            if (npc.Movement != null && npc.Avatar != null && !npc.Avatar.Ragdolled) npc.Movement.ActivateRagdoll(Vector3.zero, Vector3.zero, 0f);
         }
 
         [HarmonyPatch(typeof(GameNpcHealth), nameof(GameNpcHealth.Die))]
@@ -259,8 +264,12 @@ namespace Chassis.Seating
                 try
                 {
                     if (__instance == null || __instance.IsInVehicle) return;
-                    _eject.Remove(__instance.GetInstanceID());
+                    bool down = _eject.Remove(__instance.GetInstanceID());
                     NpcRiders.Drop(__instance, "got out");
+                    // Went down before it got out: RagdollPatch held its fall back in the car. One that gets out first is
+                    // ragdolled by vanilla right after this.
+                    var b = __instance.Behaviour;
+                    if (down && (b.DeadBehaviour.Active || b.UnconsciousBehaviour.Active)) Fall(__instance);
                 }
                 catch (Exception e) { Core.Log.Error("[Targets] releasing the seat of an NPC that got out failed, the next scan does it: " + e.Message); }
             }
@@ -306,8 +315,11 @@ namespace Chassis.Seating
             }
         }
 
-        /// <summary>A body still in a vehicle when it goes down was kept there; flinging it through the car would launch it.</summary>
-        [HarmonyPatch(typeof(GameNpcMovement), nameof(GameNpcMovement.ActivateRagdoll))]
+        /// <summary>
+        /// A body does not ragdoll while it is in a vehicle; flinging it through the car would launch it. IL2CPP copies
+        /// <c>ActivateRagdoll</c> into its callers, so the hook sits on the RPC logic all of them call.
+        /// </summary>
+        [HarmonyPatch(typeof(GameNpcMovement), nameof(GameNpcMovement.RpcLogic___ActivateRagdoll_2690242654))]
         private static class RagdollPatch
         {
             private static bool Prefix(GameNpcMovement __instance)
