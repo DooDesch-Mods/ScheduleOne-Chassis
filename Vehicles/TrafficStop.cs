@@ -30,7 +30,7 @@ namespace Chassis.Vehicles
         private const float WalkTimeout = 25f;       // seconds the officer has to reach the window, and then to finish the search
         private const float SearchReach = 2f;        // metres to the player from which the game opens the search screen
         private const float StandReach = 4f;         // the same for an officer who cannot get closer: a parked car keeps him up to 1.6 m off the window
-        private const float StandHold = 1f;          // seconds without a step that count as not getting closer; longer than the 0.5 s between two walk orders
+        private const float StandHold = 2f;          // seconds without a step that count as not getting closer; a walking NPC can stall for about 1 s, mostly when the hour changes
         private const float ArriveDistance = 0.4f;   // flat metres from the window point that count as there
 
         internal enum Phase { PullOver, Approach, AtWindow }
