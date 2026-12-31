@@ -12,7 +12,6 @@ project adheres to Semantic Versioning.
 - Automatic gears: the car shifts down at once when you are back on the throttle after a short lift.
 - The Veeper's glovebox has 4 slots.
 - A police search in your car no longer throws you out of it, on game version 0.4.9.
-- A repaint bought at Marco's replaces the custom paint again, on game version 0.4.9.
 
 ## [1.17.1] - 2026-12-31
 

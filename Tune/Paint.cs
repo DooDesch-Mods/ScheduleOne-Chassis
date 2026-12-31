@@ -353,10 +353,10 @@ namespace Chassis.Tune
     }
 
     /// <summary>
-    /// A repaint bought at Marco's (the menu's buy button on the buyer's machine) clears the custom paint, so the bought
-    /// colour shows. The buyer asks like any tuning change: the host applies it, a client sends it to the host. The game's
-    /// own load path uses <c>SetOwnedColor</c> and keeps the custom paint. The hook sits on the button because IL2CPP on
-    /// 0.4.9 compiles <c>SendOwnedColor</c> into it.
+    /// A repaint bought at Marco's (<c>SendOwnedColor</c>, called by the menu's buy button on the buyer's machine) clears
+    /// the custom paint, so the bought colour shows. The buyer asks like any tuning change: the host applies it, a client
+    /// sends it to the host. The game's own load path uses <c>SetOwnedColor</c> and keeps the custom paint. The hook sits
+    /// on <c>SendOwnedColor</c> because IL2CPP compiles its small <c>RpcLogic</c> body into the caller.
     /// </summary>
     internal static class RepaintPatch
     {
@@ -364,27 +364,26 @@ namespace Chassis.Tune
         {
             try
             {
-                MethodInfo target = typeof(GameVehicleModMenu).GetMethod("ConfirmButtonClicked", BindingFlags.Public | BindingFlags.Instance);
-                if (target == null) { Core.Log.Error("[Tuning] VehicleModMenu.ConfirmButtonClicked not found - a repaint at Marco's keeps the custom paint on top."); return; }
+                MethodInfo target = typeof(LandVehicle).GetMethod("SendOwnedColor", BindingFlags.Public | BindingFlags.Instance);
+                if (target == null) { Core.Log.Error("[Tuning] LandVehicle.SendOwnedColor not found - a repaint at Marco's keeps the custom paint on top."); return; }
                 h.Patch(target, postfix: new HarmonyMethod(typeof(RepaintPatch).GetMethod(nameof(Postfix), BindingFlags.NonPublic | BindingFlags.Static)));
                 Core.Log.Msg("[Tuning] repaint hook on " + target.Name + ".");
             }
             catch (Exception e) { Core.Log.Error("[Tuning] patching the repaint failed - a repaint at Marco's keeps the custom paint on top: " + e.Message); }
         }
 
-        private static void Postfix(GameVehicleModMenu __instance)
+        private static void Postfix(LandVehicle __instance)
         {
             try
             {
-                var lv = __instance.currentVehicle;
                 bool any = false;
                 foreach (string key in new[] { "paint", "paint2" })
                 {
-                    if (State.Get(lv, key) == null) continue;
+                    if (State.Get(__instance, key) == null) continue;
                     any = true;
-                    State.Request(lv, key, "", "repainted at the shop");
+                    State.Request(__instance, key, "", "repainted at the shop");
                 }
-                if (!any) Core.Log.Msg("[Tuning] " + Registry.Name(lv) + " repainted at the shop; it had no custom paint.");
+                if (!any) Core.Log.Msg("[Tuning] " + Registry.Name(__instance) + " repainted at the shop; it had no custom paint.");
             }
             catch (Exception e) { Core.Log.Error("[Tuning] clearing the custom paint after a repaint failed: " + e.Message); }
         }
