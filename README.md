@@ -12,7 +12,7 @@
 > wheel that turns. Chassis adds a first person view, a horn, indicators, locks and owners, and a
 > base interior for the vanilla cars. Other mods build their vehicles on it.
 
-![Version](https://img.shields.io/badge/version-1.16.2-blue)
+![Version](https://img.shields.io/badge/version-1.17.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 ![Status](https://img.shields.io/badge/status-working-brightgreen)
@@ -60,7 +60,8 @@
   hand moves, in first and third person and for the other players. Low gears pull hard up to the
   redline, a gear too high pulls weakly. The gear shows above the speed. In
   manual, `W` drives backwards in reverse gear and `S` brakes. In first person the view moves gently
-  with the body while shifting. All other cars, and NPC drivers, drive as in vanilla.
+  with the body while shifting. All other cars, and NPC drivers, drive as in vanilla. Gears were built by
+  [J1gno](https://github.com/J1gno).
 - **Glovebox:** Click the lid right of the centre console to open it, from the driver or the
   passenger seat. The lid swings open while the glovebox is open. It holds 2 to 4 items, by car
   size, and is saved with the car. With
@@ -113,7 +114,10 @@ that is free while driving.
 | ![Working dashboard](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/09-dash.jpg) | ![Indicators outside](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/10-indicators.jpg) |
 | ![Cabin light at night](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/11-cabin-light.jpg) | ![Glovebox](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/12-glovebox.jpg) |
 | ![Key hints](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/08-key-hints.jpg) | ![Donk wheels from Marco's Bodyshop](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/13-donk.jpg) |
-| ![Monster Truck wheels from Marco's Bodyshop](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/14-monster-truck.jpg) | |
+| ![Monster Truck wheels from Marco's Bodyshop](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/14-monster-truck.jpg) | ![Shifting gears, seen from the side](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/15-gear-shift.jpg) |
+| ![Shifting in first person](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/16-gear-first-person.jpg) | ![Right-hand drive shifts with the left hand](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Chassis/main/docs/img/17-right-hand-drive.jpg) |
+
+The gear screenshots show a vanilla car that was given a gearbox through the API.
 
 ## Requirements
 
