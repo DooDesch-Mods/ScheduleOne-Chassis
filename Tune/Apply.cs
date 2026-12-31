@@ -122,6 +122,7 @@ namespace Chassis.Tune
             Step(c, "neon", () => Glow.Neon(c, Get(s, "neon")));
             Step(c, "tyre smoke", () => Glow.Smoke(c, Get(s, "smoke")));
             Step(c, "window tint", () => Tint(c, Get(s, "tint")));
+            Interior.Mirrors.Recollect(c.V);
         }
 
         private static void Step(Car c, string what, Action a)
@@ -200,6 +201,7 @@ namespace Chassis.Tune
                 if (c.V == null) { _gone.Add(kv.Key); continue; }
                 try { Paint.Verify(c); }
                 catch (Exception e) { Core.Log.Error("[Tuning] checking the paint of " + Registry.Name(c.V) + " failed: " + e.Message); }
+                if (c.Built.Count > 0) Step(c, "parts", () => Body.ApplyParts(c, State.Shown(c.Id), _epoch));
                 try { Body.VerifyCuts(c); }
                 catch (Exception e) { Core.Log.Error("[Tuning] checking the body cuts of " + Registry.Name(c.V) + " failed: " + e.Message); }
             }

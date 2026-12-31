@@ -45,6 +45,8 @@ namespace Chassis.Tune
             var parts = new List<TuningPart>();
             foreach (var p in Tune.Apply.Parts(c, s)) if (p.Build != null && !IsWheels(p)) parts.Add(p);
             var key = new StringBuilder().Append(epoch).Append('|').Append(Get(s, "paint")).Append('|').Append(Get(s, "paint2")).Append('|').Append(Get(s, "rims"));
+            // A vanilla repaint changes no tuning value, so the shown colour counts too.
+            if (parts.Count > 0) key.Append('|').Append(Values.Hex(Paint.BodyColour(c.V, out _, out _)));
             foreach (var p in parts) key.Append('|').Append(p.Id);
             if (key.ToString() == c.PartsKey) return;
             c.PartsKey = key.ToString();

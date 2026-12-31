@@ -12,6 +12,10 @@ project adheres to Semantic Versioning.
 - Automatic gears: the car shifts down at once when you are back on the throttle after a short lift.
 - The Veeper's glovebox has 4 slots.
 - A police search in your car no longer throws you out of it, on game version 0.4.9.
+- The police search starts in every car: a parked car could keep the officer too far away, and he waited in vain.
+- Parts in the body colour follow a repaint.
+- New rims show alone: the car's mirrors no longer bring the stock rims back.
+- Passengers who get in after the driver no longer float in the side mirrors, and those who got out show in them.
 
 ## [1.17.1] - 2026-12-31
 
