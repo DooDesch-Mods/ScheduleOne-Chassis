@@ -14,7 +14,7 @@ namespace Chassis.Vehicles
     /// <summary>
     /// Gears for the vehicles a mod gave a <see cref="TransmissionProfile"/>. The driver's own peer decides the gear, from
     /// the keys or by the automatic, and tells the others through the host:
-    ///   req.gear vehicle player gear manual -> gear vehicle gear manual
+    ///   req.gear vehicle player gear manual -> gear vehicle player gear manual
     /// The mode is kept with the car's switches (<see cref="Store"/>), so the host saves it and late joiners get it.
     ///
     /// Vanilla keeps doing the driving. Before it sets the torque of the drive wheels, the gear's share comes off the throttle
@@ -62,8 +62,10 @@ namespace Chassis.Vehicles
         private static readonly Dictionary<int, Box> _boxes = new Dictionary<int, Box>();
         private static readonly HashSet<string> _warned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static readonly List<int> _gone = new List<int>();
-        /// <summary>Gears that came before the car they belong to was ready here, by net id: 0.5 s late to find it, or still joining.</summary>
-        private static readonly Dictionary<int, KeyValuePair<int, bool>> _early = new Dictionary<int, KeyValuePair<int, bool>>();
+        private struct Word { internal int Player, Gear; internal bool Manual; }
+
+        /// <summary>Gears that came before their car or their driver was ready here, by net id: 0.5 s late to find it, or still joining.</summary>
+        private static readonly Dictionary<int, Word> _early = new Dictionary<int, Word>();
         private static float _next;
 
         // ---- which vehicles ----------------------------------------------------------------------------------------
@@ -137,7 +139,7 @@ namespace Chassis.Vehicles
             if (_early.Count > 0 && lv.DriverPlayer != null && _early.TryGetValue(b.Id, out var early))
             {
                 _early.Remove(b.Id);
-                if (!lv.LocalPlayerIsDriver) Take(b, early.Key, early.Value);
+                if (!lv.LocalPlayerIsDriver && Ids.Of(lv.DriverPlayer) == early.Player) Take(b, early.Gear, early.Manual);
             }
             return b;
         }
@@ -298,16 +300,19 @@ namespace Chassis.Vehicles
                 Core.Log.Msg("[Gears] gear for net " + vehicle + " from player net " + player + ", who does not sit in it - not passed on.");
                 return;
             }
-            ChassisNet.ToAll("gear", S(vehicle), S(gear), manual ? "1" : "0");
+            ChassisNet.ToAll("gear", S(vehicle), S(player), S(gear), manual ? "1" : "0");
         }
 
-        /// <summary>Everyone: a driver's gear. The driver's own peer is ahead of it already.</summary>
-        internal static void OnGear(int vehicle, int gear, bool manual)
+        /// <summary>
+        /// Everyone: a driver's gear. The driver's own peer is ahead of it already. It counts only while that player drives:
+        /// the last word of one who just got out would leave an empty car in gear, or shift for the next driver.
+        /// </summary>
+        internal static void OnGear(int vehicle, int player, int gear, bool manual)
         {
             var lv = Registry.ById(vehicle);
             if (lv != null && lv.LocalPlayerIsDriver) return;
             var b = lv != null ? Of(lv) ?? Bind(lv) : null;
-            if (b == null) { _early[vehicle] = new KeyValuePair<int, bool>(gear, manual); return; }
+            if (b == null || Ids.Of(lv.DriverPlayer) != player) { _early[vehicle] = new Word { Player = player, Gear = gear, Manual = manual }; return; }
             _early.Remove(vehicle);
             Take(b, gear, manual);
         }
@@ -322,7 +327,7 @@ namespace Chassis.Vehicles
         internal static void HostReplay()
         {
             foreach (var b in _boxes.Values)
-                if (b.P != null && b.V != null && b.HadDriver) ChassisNet.ToAll("gear", S(b.Id), S(b.Gear), b.Manual ? "1" : "0");
+                if (b.P != null && b.V != null && b.V.DriverPlayer != null) ChassisNet.ToAll("gear", S(b.Id), S(Ids.Of(b.V.DriverPlayer)), S(b.Gear), b.Manual ? "1" : "0");
         }
 
         // ---- driving (the driver's peer) ---------------------------------------------------------------------------
